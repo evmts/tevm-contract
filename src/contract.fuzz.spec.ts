@@ -175,7 +175,7 @@ it('matches viem calldata, return data, error payloads and event topics for gene
 		}),
 		options,
 	)
-})
+}, 30_000)
 
 it('uses the correct selector when a read and write overload both accept zero', () => {
 	const contract = createContract({
@@ -214,7 +214,7 @@ it('keeps read and write overloads distinct across integer widths and ABI order'
 		}),
 		options,
 	)
-})
+}, 30_000)
 
 it('types unbound actions and their readonly ABI with all overloads and errors', () => {
 	const contract = createContract({

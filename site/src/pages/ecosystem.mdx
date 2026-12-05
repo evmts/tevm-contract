@@ -21,7 +21,7 @@ Tevm is developed as several independent repositories rather than one monolith.
               │                                 │
    ┌──────────▼──────────┐          ┌───────────▼──────────┐
    │   Tevm node         │          │   Tevm bundler       │
-   │   tevm,             │          │   @tevm/bundler,     │
+   │   tevm,             │          │   @tevm/base-bundler,│
    │   @tevm/memory-client,│        │   @tevm/ts-plugin,   │
    │   @tevm/actions     │          │   @tevm/compiler     │
    │                     │          │                      │
@@ -100,7 +100,7 @@ surface, and changes rarely — the properties you want in a kernel.
 | --- | --- | --- |
 | [`evmts/tevm-contract`](https://github.com/evmts/tevm-contract) | `@tevm/contract` | This repo. The shared contract kernel. |
 | [`evmts/tevm`](https://github.com/evmts/tevm) | `tevm`, `@tevm/memory-client`, `@tevm/actions`, `@tevm/node` | The EVM node. Docs at [node.tevm.sh](https://node.tevm.sh). |
-| [`evmts/tevm`](https://github.com/evmts/tevm) (bundler packages) | `@tevm/bundler`, `@tevm/ts-plugin`, `@tevm/compiler` | Solidity-import tooling for TypeScript. |
+| [`evmts/tevm-bundler`](https://github.com/evmts/tevm-bundler) | `@tevm/base-bundler`, `@tevm/ts-plugin`, `@tevm/compiler`, bundler plugins | Solidity-import tooling for TypeScript. Docs at [bundler.tevm.sh](https://bundler.tevm.sh). |
 | [`evmts/voltaire`](https://github.com/evmts/voltaire) | Voltaire packages | Ethereum primitives and cryptography replacing `@tevm/utils`. |
 
 ## Versioning

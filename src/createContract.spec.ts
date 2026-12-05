@@ -488,4 +488,72 @@ describe(createContract.name, () => {
 		expect(secondWrite.abi).toHaveLength(2)
 		expect(contract.address).toBeUndefined()
 	})
+
+	it('checksum-normalizes lowercase addresses and rejects invalid addresses in withAddress', () => {
+		const contract = createContract({
+			abi: dummyAbi,
+			name: 'DummyContract',
+		})
+		const lowercaseAddress = '0x6b175474e89094c44da98b954eedeac495271d0f' as const
+		const checksummed = contract.withAddress(lowercaseAddress)
+
+		expect(checksummed.address).toBe('0x6B175474E89094C44Da98b954EedeAC495271d0F')
+		expect(checksummed.read.exampleReadNoArgs().to).toBe('0x6B175474E89094C44Da98b954EedeAC495271d0F')
+		expect(contract.address).toBeUndefined()
+		expect(() => contract.withAddress('0xnot-an-address' as never)).toThrow()
+	})
+
+	it('validates bytecode presence and optional constructor args in deploy', () => {
+		const withoutBytecode = createContract({
+			abi: dummyAbi,
+			name: 'NoBytecode',
+		})
+		expect(() => withoutBytecode.deploy()).toThrow('Bytecode is required to generate deploy data')
+
+		const withBytecode = createContract({
+			abi: dummyAbi,
+			name: 'WithBytecode',
+			bytecode: '0x6001',
+		})
+		expect(withBytecode.deploy()).toEqual({ bytecode: '0x6001', abi: dummyAbi })
+		expect(withBytecode.deploy()).not.toHaveProperty('args')
+
+		const withConstructor = createContract({
+			humanReadableAbi: ['constructor(string label, uint256 count)'] as const,
+			name: 'WithConstructor',
+			bytecode: '0x6001',
+		})
+		expect(withConstructor.deploy('arg1', 42n)).toEqual({
+			args: ['arg1', 42n],
+			bytecode: '0x6001',
+			abi: withConstructor.abi,
+		})
+	})
+
+	it('isolates returned read and event action metadata arrays from caller mutations', () => {
+		const contract = createContract({
+			abi: dummyAbi,
+			name: 'DummyContract',
+		})
+
+		const firstRead = contract.read.exampleReadNoArgs() as unknown as {
+			abi: unknown[]
+			humanReadableAbi: string[]
+		}
+		firstRead.abi.length = 0
+		firstRead.humanReadableAbi.length = 0
+		const secondRead = contract.read.exampleReadNoArgs()
+		expect(secondRead.abi.length).toBeGreaterThan(0)
+		expect(secondRead.humanReadableAbi.length).toBeGreaterThan(0)
+
+		const firstEvent = contract.events.exampleEvent({}) as unknown as {
+			abi: unknown[]
+			humanReadableAbi: string[]
+		}
+		firstEvent.abi.length = 0
+		firstEvent.humanReadableAbi.length = 0
+		const secondEvent = contract.events.exampleEvent({})
+		expect(secondEvent.abi).toHaveLength(1)
+		expect(secondEvent.humanReadableAbi).toHaveLength(1)
+	})
 })
