@@ -1,0 +1,8 @@
+safety:
+  title: Contract integrity
+  description: Track source review and model correspondence.
+  run: bash .uphill/metrics.sh
+  reviewed:
+    description: Every production module matches the audited snapshot.
+  modeled:
+    description: Dispatch pins and Z3 obligations hold.

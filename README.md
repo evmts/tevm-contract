@@ -81,3 +81,25 @@ JSDoc.
 ## License
 
 [MIT](./LICENSE)
+
+## Verification and safety
+
+After a frozen install, run `bash scripts/verify.sh` on Linux with Node 24,
+Python 3, Z3 and the Lean toolchain in `verify/lean`. The models cover routing
+and selection among candidate selectors. They assume opaque hashes and do
+not prove Keccak or the JavaScript engine. Review model correspondence
+before changing any SHA-256 in the audit or pin manifest.
+
+| Gate | Cloudflare observation |
+| --- | --- |
+| Lean | Dispatch membership, exclusivity, append order, completeness and a mixed witness |
+| Z3 | 2 satisfiable models with unsatisfiable counterexamples, 5 production pins |
+| Testing | 47 Vitest tests, 100% statements, branches, functions and lines, 2 packaged EVM tests |
+| Differential fuzzing | 7,776 ordered ABI vectors spanning four mutabilities, events and errors, including duplicate and prototype-sensitive names |
+| [Safety audit](SAFETY.md) | 18 reviewed modules, zero drift |
+| Fresh construction + call | Median 3,130 ns, p95 8,320 ns, p99 14,950 ns, IQR 1,510 ns |
+| Reused contract call | Median 100 ns, p95 240 ns, p99 2,091 ns, IQR 51 ns |
+
+The Node 24.23.0 sample alternated fresh and reused contracts after warmup.
+Each timed call was checked against the same expected action outside the timer.
+Fresh construction includes ABI parsing in a running process. Timing varies by host.

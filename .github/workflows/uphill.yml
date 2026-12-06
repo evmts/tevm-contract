@@ -1,0 +1,16 @@
+name: uphill
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '27 4 * * *'
+permissions:
+  contents: read
+jobs:
+  uphill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y z3
+      - uses: wevm/uphill@main

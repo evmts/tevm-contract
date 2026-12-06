@@ -1,0 +1,7 @@
+name = "dispatch"
+defaultTargets = ["oracle"]
+[[lean_lib]]
+name = "Dispatch"
+[[lean_exe]]
+name = "oracle"
+root = "Main"

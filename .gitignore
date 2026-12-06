@@ -48,3 +48,5 @@ Thumbs.db
 
 # My personal files
 .zshrc
+
+verify/lean/.lake/

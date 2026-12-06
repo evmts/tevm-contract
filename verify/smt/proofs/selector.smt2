@@ -1,0 +1,13 @@
+; Same name and arguments fit both signatures. Hashes are opaque.
+(set-logic QF_BV)
+(declare-const r (_ BitVec 32))
+(declare-const w (_ BitVec 32))
+(declare-const readFirst Bool)
+(declare-const wantRead Bool)
+(define-fun first () (_ BitVec 32) (ite readFirst r w))
+(define-fun second () (_ BitVec 32) (ite readFirst w r))
+(define-fun chosen () (_ BitVec 32) (ite (= readFirst wantRead) first second))
+(assert (distinct r w))
+(check-sat)
+(assert (distinct chosen (ite wantRead r w)))
+(check-sat)
