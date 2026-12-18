@@ -103,8 +103,8 @@ function signatureHash(name: string, types: string[]) {
 type Action = { abi: Abi; functionName: string; address: Address; to: Address; args?: unknown[] }
 type Filter = { abi: Abi; eventName: string; address: Address; args: { owner: Address } }
 
-it('matches viem calldata, return data, error payloads and event topics for generated JSON and human-readable ABIs', () => {
-	fc.assert(
+it('matches viem calldata, return data, error payloads and event topics for generated JSON and human-readable ABIs', async () => {
+	await fc.assert(
 		fc.property(parameters, parameters, address, fc.nat(), fc.boolean(), (inputs, outputs, addr, suffix, pure) => {
 			const read = `read${suffix}`
 			const write = `write${suffix}`
@@ -187,7 +187,7 @@ it('uses the correct selector when a read and write overload both accept zero', 
 	expect(encodeFunctionData(contract.write.f(0)).slice(0, 10)).toBe(slice(signatureHash('f', ['uint16']), 0, 4))
 })
 
-it('keeps read and write overloads distinct across integer widths and ABI order', () => {
+it('keeps read and write overloads distinct across integer widths and ABI order', async () => {
 	const pair = fc.integer({ min: 1, max: 31 }).chain((n) =>
 		fc.record({
 			small: fc.constant(n * 8),
@@ -195,7 +195,7 @@ it('keeps read and write overloads distinct across integer widths and ABI order'
 			value: fc.bigInt({ min: 0n, max: (1n << BigInt(n * 8)) - 1n }),
 		}),
 	)
-	fc.assert(
+	await fc.assert(
 		fc.property(pair, fc.boolean(), fc.boolean(), ({ small, large, value }, swapWidths, swapOrder) => {
 			const readType = `uint${swapWidths ? large : small}`
 			const writeType = `uint${swapWidths ? small : large}`
