@@ -43,7 +43,14 @@ for (const [i, digits] of inputs.entries()) {
 		assert.deepEqual(action.abi, items)
 		assert.equal(action.functionName, name)
 		const selector = toFunctionSelector(`${name}(${items[expected.length - 1].inputs[0].type})`)
-		assert.equal(encodeFunctionData(action).slice(0, 10), selector)
+		// Zero matches every unsigned width. viem rejects ambiguous overloads, while
+		// the creator exposes the last declaration selected by the Lean model.
+		if (new Set(expected).size > 1) {
+			assert.throws(() => encodeFunctionData(action), { name: 'AbiItemAmbiguityError' })
+			assert.equal(encodeFunctionData({ ...action, abi: creator.abi }).slice(0, 10), selector)
+		} else {
+			assert.equal(encodeFunctionData(action).slice(0, 10), selector)
+		}
 		action.abi.length = 0
 		assert.deepEqual(creator().abi, items)
 	}
