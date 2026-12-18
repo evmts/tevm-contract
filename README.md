@@ -39,7 +39,7 @@ event, deployment, `withAddress`, and `withCode` action creators.
 
 ## Development
 
-This repository uses Node.js 24 and pnpm 9.
+This repository uses Node.js 26 and pnpm 12.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -84,7 +84,7 @@ JSDoc.
 
 ## Verification and safety
 
-After a frozen install, run `bash scripts/verify.sh` on Linux with Node 24,
+After a frozen install, run `bash scripts/verify.sh` on Linux with Node 26,
 Python 3, Z3 and the Lean toolchain in `verify/lean`. The models cover routing
 and selection among candidate selectors. They assume opaque hashes and do
 not prove Keccak or the JavaScript engine. Review model correspondence
