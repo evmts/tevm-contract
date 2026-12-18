@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { highlightTs } from './highlight.js'
 
 const INSTALL = 'pnpm add @tevm/contract'
@@ -20,22 +20,22 @@ const DAI = createContract({
 const action = DAI.read.balanceOf('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045')`
 
 export function Hero() {
-	const [copied, setCopied] = useState(false)
+	const [status, setStatus] = useState<'Copy' | 'Copied' | 'Retry'>('Copy')
 
-	const copy = useCallback(async () => {
+	useEffect(() => {
+		if (status !== 'Copied') return
+		const timer = setTimeout(() => setStatus('Copy'), 1800)
+		return () => clearTimeout(timer)
+	}, [status])
+
+	const copy = async () => {
 		try {
 			await navigator.clipboard.writeText(INSTALL)
+			setStatus('Copied')
 		} catch {
-			const ta = document.createElement('textarea')
-			ta.value = INSTALL
-			document.body.appendChild(ta)
-			ta.select()
-			document.execCommand('copy')
-			ta.remove()
+			setStatus('Retry')
 		}
-		setCopied(true)
-		setTimeout(() => setCopied(false), 1600)
-	}, [])
+	}
 
 	return (
 		<section className="tevm-hero">
@@ -54,13 +54,15 @@ export function Hero() {
 				<button
 					type="button"
 					className="tevm-install"
-					data-copied={copied}
+					data-copied={status === 'Copied'}
 					onClick={copy}
-					aria-label="Copy install command"
+					aria-label={`${status} install command`}
 				>
 					<span className="tevm-install-prompt">$</span>
 					<code>{INSTALL}</code>
-					<span className="tevm-install-copy">{copied ? 'copied' : 'copy'}</span>
+					<span className="tevm-install-copy" aria-live="polite">
+						{status}
+					</span>
 				</button>
 				<a className="tevm-hero-cta" href="/getting-started">
 					Get started →

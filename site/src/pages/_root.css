@@ -1,22 +1,23 @@
 /*
  * Shared Tevm docs theme — contract.tevm.sh
  * Design tokens are consumed from vocs' emitted CSS variables
- * (--color-accent, --text-color-*, --background-color-*, --border-color-*)
+ * (--vocs-color-accent, --vocs-text-color-*, --vocs-background-color-*, --vocs-border-color-*)
  * so light and dark mode stay correct automatically.
  */
 
 :root {
-	--tevm-accent: #0085ff;
+	--tevm-accent: light-dark(#0665bd, #71b9ff);
+	--tevm-on-accent: light-dark(#fff, #081827);
 	--tevm-radius: 14px;
 	--tevm-radius-sm: 9px;
-	--tevm-ring: color-mix(in srgb, var(--color-accent) 35%, transparent);
-	--tevm-surface: var(--background-color-surface);
-	--tevm-surface-muted: var(--background-color-surfaceMuted);
-	--tevm-border: var(--border-color-primary);
-	--tevm-text: var(--text-color-primary);
-	--tevm-text-strong: var(--text-color-heading);
-	--tevm-text-muted: var(--text-color-secondary);
-	--tevm-mono: var(--font-mono);
+	--tevm-ring: color-mix(in srgb, var(--tevm-accent) 35%, transparent);
+	--tevm-surface: var(--vocs-background-color-surface);
+	--tevm-surface-muted: var(--vocs-background-color-surfaceMuted);
+	--tevm-border: var(--vocs-border-color-primary);
+	--tevm-text: var(--vocs-text-color-primary);
+	--tevm-text-strong: var(--vocs-text-color-heading);
+	--tevm-text-muted: var(--vocs-text-color-secondary);
+	--tevm-mono: var(--vocs-font-mono);
 	--tevm-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 32px -16px rgb(0 0 0 / 0.18);
 	--tevm-tok-key: light-dark(#0433ff, #7db8ff);
 	--tevm-tok-str: light-dark(#94280f, #ff9d7a);
@@ -40,7 +41,7 @@ h3 {
 }
 
 ::selection {
-	background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+	background: color-mix(in srgb, var(--tevm-accent) 28%, transparent);
 }
 
 /* markdown code blocks: rounded, bordered, subtle shadow */
@@ -69,13 +70,13 @@ div[class*="codeBlock"],
 .tevm-hero::before {
 	content: "";
 	position: absolute;
-	inset: -3rem -25vw 0;
+	inset: -3rem 0 0;
 	pointer-events: none;
 	background:
-		radial-gradient(42rem 18rem at 18% -10%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 70%),
+		radial-gradient(42rem 18rem at 18% -10%, color-mix(in srgb, var(--tevm-accent) 14%, transparent), transparent 70%),
 		radial-gradient(
 			36rem 16rem at 85% -20%,
-			color-mix(in srgb, var(--color-iris, #7c7cff) 12%, transparent),
+			color-mix(in srgb, var(--vocs-color-iris, #7c7cff) 12%, transparent),
 			transparent 70%
 		);
 	mask-image: linear-gradient(to bottom, black, transparent);
@@ -89,9 +90,9 @@ div[class*="codeBlock"],
 	font-family: var(--tevm-mono);
 	font-size: 0.78rem;
 	font-weight: 500;
-	color: var(--color-accent);
-	background: color-mix(in srgb, var(--color-accent) 9%, transparent);
-	border: 1px solid color-mix(in srgb, var(--color-accent) 26%, transparent);
+	color: var(--tevm-accent);
+	background: color-mix(in srgb, var(--tevm-accent) 9%, transparent);
+	border: 1px solid color-mix(in srgb, var(--tevm-accent) 26%, transparent);
 	padding: 0.28rem 0.7rem;
 	border-radius: 999px;
 	letter-spacing: 0.01em;
@@ -102,10 +103,11 @@ div[class*="codeBlock"],
 	width: 6px;
 	height: 6px;
 	border-radius: 999px;
-	background: var(--color-accent);
+	background: var(--tevm-accent);
 }
 
 .tevm-hero-title {
+	text-wrap: balance;
 	margin: 1rem 0 0.85rem !important;
 	font-size: clamp(2.1rem, 4.6vw, 3.15rem);
 	line-height: 1.06;
@@ -132,6 +134,8 @@ div[class*="codeBlock"],
 }
 
 .tevm-install {
+	max-width: 100%;
+	text-align: left;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.65rem;
@@ -155,18 +159,27 @@ div[class*="codeBlock"],
 	transform: translateY(-1px);
 }
 
-.tevm-install:focus-visible {
-	outline: 2px solid var(--color-accent);
+.tevm-install code {
+	overflow-wrap: anywhere;
+	user-select: all;
+}
+
+.tevm-hero-actions :focus-visible,
+.tevm-explorer-item:focus-visible,
+.tevm-eco-card:focus-visible {
+	outline: 2px solid var(--tevm-accent);
 	outline-offset: 2px;
 }
 
 .tevm-install-prompt {
-	color: var(--color-accent);
+	color: var(--tevm-accent);
 	font-weight: 600;
 	user-select: none;
 }
 
 .tevm-install-copy {
+	min-width: 5rem;
+	text-align: center;
 	font-size: 0.72rem;
 	font-weight: 600;
 	text-transform: uppercase;
@@ -178,7 +191,7 @@ div[class*="codeBlock"],
 }
 
 .tevm-install[data-copied="true"] .tevm-install-copy {
-	color: var(--color-accent);
+	color: var(--tevm-accent);
 	border-color: var(--tevm-ring);
 }
 
@@ -188,8 +201,8 @@ div[class*="codeBlock"],
 	gap: 0.4rem;
 	font-size: 0.92rem;
 	font-weight: 550;
-	color: var(--color-accentInvert, #fff);
-	background: var(--color-accent);
+	color: var(--tevm-on-accent);
+	background: var(--tevm-accent);
 	border-radius: var(--tevm-radius-sm);
 	padding: 0.65rem 1.05rem;
 	text-decoration: none !important;
@@ -306,7 +319,7 @@ div[class*="codeBlock"],
 
 .tevm-explorer {
 	display: grid;
-	grid-template-columns: minmax(220px, 0.9fr) 1.6fr;
+	grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr);
 	gap: 0;
 	border: 1px solid var(--tevm-border);
 	border-radius: var(--tevm-radius);
@@ -327,14 +340,15 @@ div[class*="codeBlock"],
 	background: var(--tevm-surface-muted);
 	padding: 0.9rem 0.65rem;
 	overflow-y: auto;
-	max-height: 480px;
 }
 
 @media (max-width: 720px) {
 	.tevm-explorer-nav {
 		border-right: none;
 		border-bottom: 1px solid var(--tevm-border);
-		max-height: none;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+		gap: 0.25rem;
 	}
 }
 
@@ -349,6 +363,8 @@ div[class*="codeBlock"],
 }
 
 .tevm-explorer-item {
+	min-height: 2.5rem;
+	overflow-wrap: anywhere;
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
@@ -368,11 +384,11 @@ div[class*="codeBlock"],
 }
 
 .tevm-explorer-item:hover {
-	background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+	background: color-mix(in srgb, var(--tevm-accent) 7%, transparent);
 }
 
-.tevm-explorer-item[data-active="true"] {
-	background: color-mix(in srgb, var(--color-accent) 11%, transparent);
+.tevm-explorer-item[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--tevm-accent) 11%, transparent);
 	border-color: var(--tevm-ring);
 	color: var(--tevm-text-strong);
 }
@@ -391,7 +407,7 @@ div[class*="codeBlock"],
 	background: #febc2e;
 }
 .dot-event {
-	background: var(--color-accent);
+	background: var(--tevm-accent);
 }
 .dot-deploy {
 	background: #b06bff;
@@ -410,8 +426,7 @@ div[class*="codeBlock"],
 	border: 1px solid var(--tevm-border);
 	border-radius: var(--tevm-radius-sm);
 	padding: 0.6rem 0.8rem;
-	overflow-x: auto;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
 	margin-bottom: 0.9rem;
 }
 
@@ -426,6 +441,9 @@ div[class*="codeBlock"],
 }
 
 .tevm-explorer-json {
+	max-height: 24rem;
+	overflow: auto;
+	scrollbar-gutter: stable;
 	font-family: var(--tevm-mono);
 	font-size: 0.8rem;
 	line-height: 1.7;
@@ -433,7 +451,6 @@ div[class*="codeBlock"],
 	border: 1px solid var(--tevm-border);
 	border-radius: var(--tevm-radius-sm);
 	padding: 0.75rem 0.9rem;
-	overflow-x: auto;
 	white-space: pre;
 	margin: 0;
 }
@@ -447,19 +464,19 @@ div[class*="codeBlock"],
 .tevm-chip {
 	font-family: var(--tevm-mono);
 	font-size: 0.74rem;
-	color: var(--color-accent);
-	background: color-mix(in srgb, var(--color-accent) 8%, transparent);
-	border: 1px solid color-mix(in srgb, var(--color-accent) 24%, transparent);
+	color: var(--tevm-accent);
+	background: color-mix(in srgb, var(--tevm-accent) 8%, transparent);
+	border: 1px solid color-mix(in srgb, var(--tevm-accent) 24%, transparent);
 	border-radius: 999px;
 	padding: 0.22rem 0.65rem;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
 }
 
 /* ---------- ecosystem grid ---------- */
 
 .tevm-eco {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
 	gap: 0.7rem;
 	margin: 1.25rem 0 2rem;
 }
@@ -495,7 +512,7 @@ div[class*="codeBlock"],
 .tevm-eco-host {
 	font-family: var(--tevm-mono);
 	font-size: 0.72rem;
-	color: var(--color-accent);
+	color: var(--tevm-accent);
 }
 
 .tevm-eco-desc {
@@ -506,7 +523,7 @@ div[class*="codeBlock"],
 
 .tevm-eco-card[data-current="true"] {
 	border-color: var(--tevm-ring);
-	background: color-mix(in srgb, var(--color-accent) 6%, var(--tevm-surface));
+	background: color-mix(in srgb, var(--tevm-accent) 6%, var(--tevm-surface));
 	cursor: default;
 }
 
@@ -516,20 +533,26 @@ div[class*="codeBlock"],
 }
 
 .tevm-eco-here {
-	position: absolute;
-	top: 0.55rem;
-	right: 0.65rem;
+	order: 1;
 	font-family: var(--tevm-mono);
 	font-size: 0.62rem;
 	font-weight: 600;
 	letter-spacing: 0.07em;
 	text-transform: uppercase;
-	color: var(--color-accent);
+	color: var(--tevm-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.tevm-install:hover,
+	.tevm-hero-cta:hover,
+	.tevm-eco-card:hover {
+		transform: none;
+	}
+
 	.tevm-install,
 	.tevm-hero-cta,
+	.tevm-hero-ghost,
+	.tevm-explorer-item,
 	.tevm-eco-card {
 		transition: none;
 	}

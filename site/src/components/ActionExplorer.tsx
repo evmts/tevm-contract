@@ -262,23 +262,21 @@ const GROUPS: { id: Entry['group']; label: string; dot: string }[] = [
 ]
 
 export function ActionExplorer() {
-	const [selected, setSelected] = useState('balanceOf')
-
-	const entry = ENTRIES.find((e) => `${e.group}:${e.label}` === selected) ?? ENTRIES[0]!
+	const [entry, setEntry] = useState(ENTRIES[0]!)
 
 	return (
 		<div className="tevm-explorer">
 			<div className="tevm-explorer-nav">
 				{GROUPS.map((group) => (
-					<div key={group.id}>
+					<div key={group.id} role="group" aria-label={`DAI.${group.label}`}>
 						<div className="tevm-explorer-group">DAI.{group.label}</div>
 						{ENTRIES.filter((e) => e.group === group.id).map((e) => (
 							<button
 								key={e.label}
 								type="button"
 								className="tevm-explorer-item"
-								data-active={`${e.group}:${e.label}` === selected}
-								onClick={() => setSelected(`${e.group}:${e.label}`)}
+								aria-pressed={entry === e}
+								onClick={() => setEntry(e)}
 							>
 								<span className={group.dot} />
 								{e.label}
@@ -289,9 +287,11 @@ export function ActionExplorer() {
 			</div>
 			<div className="tevm-explorer-pane">
 				<div className="tevm-explorer-label">Action creator call</div>
-				<div className="tevm-explorer-call">{entry.call}</div>
+				<div className="tevm-explorer-call" aria-live="polite">
+					{entry.call}
+				</div>
 				<div className="tevm-explorer-label">Returns — plain data, nothing executed</div>
-				<JsonBlock value={entry.action} />
+				<JsonBlock key={entry.label} value={entry.action} />
 				<div className="tevm-explorer-label">Accepted by</div>
 				<div className="tevm-explorer-chips">
 					{entry.consumers.map((c) => (
