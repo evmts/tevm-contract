@@ -1,5 +1,11 @@
 # @tevm/contract
 
+## 1.0.1
+
+### Patch Changes
+
+- [#4](https://github.com/evmts/tevm-contract/pull/4) [`88772d0`](https://github.com/evmts/tevm-contract/commit/88772d015ee826c9ff480e43b6ce4d60bb9de1d4) Thanks [@roninjin10](https://github.com/roninjin10)! - Update runtime and development dependencies and support Node.js 26.15.1 alongside patched 24.x versions.
+
 ## 1.0.0
 
 ### Patch Changes
