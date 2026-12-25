@@ -59,6 +59,30 @@ The end-to-end suite requires a build and executes deployment, reads, writes, lo
 ESM and CommonJS entry points. Benchmarks report throughput and latency. CI runs the benchmark
 suite to catch execution errors.
 
+### TEVM integration
+
+`pnpm test:tevm` runs built `@tevm/contract` actions through TEVM 2.0's memory client on the native and WASM ZEVM engines.
+TEVM 2.0 is not on npm, so the suite bundles the source commit pinned in `test/tevm/package.json`. Setup needs network
+access once. The bundle and test steps run offline.
+
+```sh
+commit=$(node -p "require('./test/tevm/package.json').tevm.commit")
+mkdir -p tmp/tevm
+curl -fsSL "https://codeload.github.com/evmts/tevm/tar.gz/$commit" | tar xz -C tmp/tevm --strip-components=1
+pnpm --dir test/tevm --ignore-workspace install --frozen-lockfile --ignore-scripts
+pnpm build
+node test/tevm/bundle.mjs tmp/tevm
+pnpm test:tevm
+```
+
+`bundle.mjs` fails if the bundled TEVM source differs from the pinned digest. To try another TEVM revision, pass
+`--allow-drift`, review the test results, then update the pin. The suite also records these behaviors:
+
+- Overloaded events: this package filters by the last declaration, while TEVM's `packages/contract` copy resolves to the
+  first. Pass the full `contract.abi` to `getContractEvents` to receive every overload.
+- Mined writes that revert need an explicit `gas`. Without it, TEVM reports a generic internal error instead of a receipt.
+- A wrong ABI type of the same width, such as `address` for `uint256`, decodes without an error. Compare values to catch it.
+
 Add a changeset with `pnpm changeset`. Merging the generated version PR publishes to npm with
 provenance once npm trusted publishing is configured for `evmts/tevm-contract` and `release.yml`.
 See the [npm trusted publishing setup](https://docs.npmjs.com/trusted-publishers/).
