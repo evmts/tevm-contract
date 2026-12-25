@@ -21,8 +21,3 @@ theorem complete (x : Nat) (xs : List Nat) (h : x ∈ xs) (f : x < 4) :
   omega
 
 theorem witness : select 1 [0,3,4,2,5] = [3,2] := by decide
-#print axioms exclusive
-#print axioms complete
-#print axioms eligible
-#print axioms appendOrder
-#print axioms witness
