@@ -1,0 +1,26 @@
+{
+  "deployKeys": [
+    "args",
+    "bytecode",
+    "abi"
+  ],
+  "address": "0xBd770416a3345F91E4B34576cb804a576fa48EB1",
+  "readKeys": [
+    "abi",
+    "humanReadableAbi",
+    "functionName",
+    "address",
+    "to"
+  ],
+  "readFunction": "get",
+  "readTo": "0xBd770416a3345F91E4B34576cb804a576fa48EB1",
+  "readCalldata": "0x6d4ce63c",
+  "before": "42n",
+  "writeCalldata": "0x60fe47b10000000000000000000000000000000000000000000000000000000000000064",
+  "logCount": 1,
+  "event": "ValueSet",
+  "eventValue": "100n",
+  "after": "100n",
+  "setOnRead": "undefined",
+  "badAddress": "InvalidAddressError"
+}

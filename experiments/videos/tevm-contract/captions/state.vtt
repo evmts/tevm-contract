@@ -1,0 +1,73 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.250
+@tevm/contract turns an Ethereum contract's interface into typed call descriptions.
+
+2
+00:00:05.250 --> 00:00:08.250
+This is where it stands on 25 December 2026.
+
+3
+00:00:08.250 --> 00:00:12.792
+It first reached npm in December 2023, from the larger Tevm repository.
+
+4
+00:00:12.792 --> 00:00:17.333
+In July 2026 it moved into its own repository and kept its git history.
+
+5
+00:00:17.333 --> 00:00:21.417
+Version 1.0.0 followed on 6 December, and 1.0.1 on 19 December.
+
+6
+00:00:21.417 --> 00:00:25.625
+Of its 49 npm versions, 37 came out in 2024. This year has three.
+
+7
+00:00:25.625 --> 00:00:29.833
+Commits picked up again: 37 so far this year, against 16 in 2025.
+
+8
+00:00:29.833 --> 00:00:33.792
+npm lists 18,404 monthly downloads and 12 dependent packages.
+
+9
+00:00:33.792 --> 00:00:39.417
+Downloads include repeat installs and automated builds, so they are not a count of users.
+
+10
+00:00:39.417 --> 00:00:43.667
+We checked 19 Tevm packages. Seven list it as a direct dependency.
+
+11
+00:00:43.667 --> 00:00:47.958
+They include tevm itself, its memory client and its Ethers adapter.
+
+12
+00:00:47.958 --> 00:00:52.750
+The bundlers do not, although the docs say their generated code imports it.
+
+13
+00:00:52.750 --> 00:00:58.250
+General Ethereum libraries are far bigger. viem has about 44 million monthly downloads.
+
+14
+00:00:58.250 --> 00:01:03.083
+Some are also partners: the docs pass these descriptions straight into viem.
+
+15
+00:01:03.083 --> 00:01:07.750
+We ran the tests again for this video. All 47 passed, with full coverage.
+
+16
+00:01:07.750 --> 00:01:12.750
+Two tests of the built package also passed. We did not rerun the formal proofs.
+
+17
+00:01:12.750 --> 00:01:17.875
+User numbers, GitHub stars, download history and production use were unavailable.
+
+18
+00:01:17.875 --> 00:01:22.958
+The evidence shows a stable, active package that mainly serves the rest of Tevm.

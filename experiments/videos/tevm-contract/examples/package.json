@@ -1,0 +1,11 @@
+{
+	"name": "tevm-contract-video-examples",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@ethereumjs/evm": "10.2.0",
+		"@ethereumjs/util": "10.2.0",
+		"@tevm/contract": "1.0.1",
+		"viem": "2.58.14"
+	}
+}

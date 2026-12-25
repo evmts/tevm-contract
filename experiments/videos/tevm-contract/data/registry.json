@@ -1,0 +1,129 @@
+{
+  "retrieved": "2026-12-25T05:49Z",
+  "package": "@tevm/contract",
+  "latest": "1.0.1",
+  "latest_published": "2026-12-19",
+  "first_published": "2023-12-08",
+  "versions": 49,
+  "versions_by_year": {
+    "2023": 2,
+    "2024": 37,
+    "2025": 7,
+    "2026": 3
+  },
+  "releases_2026": {
+    "1.0.0-rc.151": "2026-05-22",
+    "1.0.0": "2026-12-06",
+    "1.0.1": "2026-12-19"
+  },
+  "npm": {
+    "monthly": 18404,
+    "weekly": 1411,
+    "dependents": 12,
+    "index_updated": "2026-12-19"
+  },
+  "family_checked": 19,
+  "family_dependents": {
+    "tevm": {
+      "latest": "1.0.0-next.149",
+      "published": "2025-10-06",
+      "range": "^1.0.0-next.149"
+    },
+    "@tevm/actions": {
+      "latest": "1.0.0-next.149",
+      "published": "2025-10-06",
+      "range": "^1.0.0-next.149"
+    },
+    "@tevm/ethers": {
+      "latest": "1.0.0-next.148",
+      "published": "2025-10-04",
+      "range": "^1.0.0-next.148"
+    },
+    "@tevm/memory-client": {
+      "latest": "1.0.0-next.148",
+      "published": "2025-10-04",
+      "range": "^1.0.0-next.148"
+    },
+    "@tevm/precompiles": {
+      "latest": "1.0.0-next.148",
+      "published": "2025-10-04",
+      "range": "^1.0.0-next.148"
+    },
+    "@tevm/predeploys": {
+      "latest": "1.0.0-next.148",
+      "published": "2025-10-04",
+      "range": "^1.0.0-next.148"
+    },
+    "@tevm/test-matchers": {
+      "latest": "1.0.0-next.149",
+      "published": "2025-10-06",
+      "range": "^1.0.0-next.149"
+    }
+  },
+  "family_not_declared": [
+    "@tevm/base-bundler",
+    "@tevm/bundler-cache",
+    "@tevm/compiler",
+    "@tevm/config",
+    "@tevm/decorators",
+    "@tevm/errors",
+    "@tevm/esbuild-plugin",
+    "@tevm/node",
+    "@tevm/runtime",
+    "@tevm/ts-plugin",
+    "@tevm/utils",
+    "@tevm/viem"
+  ],
+  "alternatives": {
+    "viem": {
+      "latest": "2.58.15",
+      "published": "2026-12-21",
+      "npm": {
+        "monthly": 44038962,
+        "weekly": 10138949,
+        "dependents": 16933,
+        "index_updated": "2026-12-25"
+      }
+    },
+    "abitype": {
+      "latest": "1.3.0",
+      "published": "2026-07-16",
+      "npm": {
+        "monthly": 54248630,
+        "weekly": 12623992,
+        "dependents": 606,
+        "index_updated": "2026-12-24"
+      }
+    },
+    "ethers": {
+      "latest": "6.18.0",
+      "published": "2026-12-19",
+      "npm": {
+        "monthly": 21752720,
+        "weekly": 4502670,
+        "dependents": 17090,
+        "index_updated": "2026-12-24"
+      }
+    },
+    "web3": {
+      "latest": "4.16.0",
+      "published": "2024-12-03",
+      "npm": {
+        "monthly": 3550218,
+        "weekly": 730938,
+        "dependents": 6429,
+        "index_updated": "2026-12-24"
+      }
+    },
+    "typechain": {
+      "latest": "8.3.2",
+      "published": "2023-10-15",
+      "npm": {
+        "monthly": 1737649,
+        "weekly": 357560,
+        "dependents": 413,
+        "index_updated": "2026-12-24"
+      }
+    }
+  }
+}
