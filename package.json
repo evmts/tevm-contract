@@ -66,6 +66,7 @@
 		"test:coverage": "vitest run --coverage",
 		"test:e2e": "node --test test/contract.e2e.mjs",
 		"test:fuzz": "vitest run src/contract.fuzz.spec.ts",
+		"test:tevm": "node --test test/tevm.e2e.mjs",
 		"test:unit": "vitest run --exclude '**/*.fuzz.spec.ts'",
 		"typecheck": "tsc --noEmit",
 		"version-packages": "changeset version"

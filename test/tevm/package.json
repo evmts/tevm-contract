@@ -1,0 +1,20 @@
+{
+	"name": "@tevm/contract-tevm-e2e",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"bundle": "node bundle.mjs"
+	},
+	"dependencies": {
+		"@evmts/zevm": "0.2.0",
+		"abitype": "1.3.0",
+		"contract-rc": "npm:@tevm/contract@1.0.0-rc.151",
+		"esbuild": "0.27.2",
+		"viem": "2.58.14"
+	},
+	"tevm": {
+		"commit": "68ee33872455f1fb61d7f013cb193496a5808a7b",
+		"version": "2.0.0",
+		"sourceDigest": "9bde7e1dcac790167116688b859ebaac75f713fb18920f56d4e13a7921b54d05"
+	}
+}
