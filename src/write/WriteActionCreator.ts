@@ -7,6 +7,7 @@ import type {
 	Hex,
 	ParseAbi,
 } from '@tevm/utils'
+import type { OverloadedFunctionCreators } from '../OverloadCreators.js'
 
 /**
  * Utility type to get the value type of an object.
@@ -85,4 +86,13 @@ export type WriteActionCreator<
 		abi: readonly [ExtractAbiFunction<ParseAbi<THumanReadableAbi>, TFunctionName, 'payable' | 'nonpayable'>]
 	} & (TCode extends undefined ? {} : { code: TCode }) &
 		TAddressArgs
-}
+} & OverloadedFunctionCreators<
+	ExtractAbiFunction<
+		ParseAbi<THumanReadableAbi>,
+		ExtractAbiFunctionNames<ParseAbi<THumanReadableAbi>, 'payable' | 'nonpayable'>,
+		'payable' | 'nonpayable'
+	>,
+	Extract<ParseAbi<THumanReadableAbi>[number], { type: 'error' }>,
+	TCode,
+	TAddressArgs
+>

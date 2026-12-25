@@ -35,6 +35,11 @@ callable and also carries metadata. For an overloaded name, the creator’s own 
 formatted signature describe the last matching declaration. The returned action’s readonly ABI
 includes all matching overloads.
 
+Each overload also has a creator of its own, keyed by canonical signature. `C.read['get(uint256)']`
+returns the same action shape with only that overload in its ABI. `WriteActionCreator` and
+`EventActionCreator` follow the same rule. See
+[Choosing an overload](/guides/reading#choosing-an-overload).
+
 **Calling it returns:**
 
 | Key | Present when | Value |

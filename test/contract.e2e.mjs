@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { test } from 'node:test'
 import { createEVM } from '@ethereumjs/evm'
 import { createAddressFromString } from '@ethereumjs/util'
-import { ErrorContract, SimpleContract } from '@tevm/contract'
+import { createContract, ErrorContract, SimpleContract } from '@tevm/contract'
 import {
 	decodeErrorResult,
 	decodeEventLog,
@@ -13,6 +13,7 @@ import {
 	encodeFunctionData,
 	getAddress,
 	hexToBytes,
+	toFunctionSelector,
 	toHex,
 } from 'viem'
 
@@ -75,4 +76,25 @@ test('the CommonJS entry decodes a custom error from a real revert', async () =>
 	const decoded = decodeErrorResult({ abi: action.abi, data: toHex(execResult.returnValue) })
 	assert.equal(decoded.errorName, 'ErrorWithSingleParam')
 	assert.deepEqual(decoded.args, [100n])
+})
+
+test('a signature key sends the chosen overload to the EVM', async () => {
+	// The runtime returns the first word of its calldata, which starts with the selector.
+	const Echo = createContract({
+		humanReadableAbi: [
+			'function quote(uint256) view returns (bytes32)',
+			'function quote(int256) view returns (bytes32)',
+		],
+		bytecode: '0x600b600c600039600b6000f360003560005260206000f3',
+	})
+	const evm = await createEVM()
+	const echo = Echo.withAddress(await deploy(evm, Echo.deploy()))
+	assert.throws(() => encodeFunctionData(echo.read.quote(5n)), { name: 'AbiItemAmbiguityError' })
+	for (const signature of ['quote(uint256)', 'quote(int256)']) {
+		const action = echo.read[signature](5n)
+		const { execResult } = await execute(evm, action)
+		assert.equal(execResult.exceptionError, undefined)
+		const word = decodeFunctionResult({ ...action, data: toHex(execResult.returnValue) })
+		assert.equal(word.slice(0, 10), toFunctionSelector(signature))
+	}
 })

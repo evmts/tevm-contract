@@ -87,6 +87,30 @@ every occurrence of the event at that address:
 const all = Dai.events.Transfer()
 ```
 
+## Overloaded events
+
+When an ABI declares several events with one name, `contract.events.Transfer` filters on the last
+declaration. Use a canonical signature to reach each of them:
+
+```ts
+import { createContract } from '@tevm/contract'
+
+const Token = createContract({
+  name: 'Token',
+  humanReadableAbi: [
+    'event Transfer(address indexed from, address indexed to, uint256 value)',
+    'event Transfer(address indexed from, address indexed to, uint256 value, bytes data)',
+  ] as const,
+  address: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
+})
+
+const plain = Token.events['Transfer(address,address,uint256)']({ fromBlock: 0n })
+const withData = Token.events['Transfer(address,address,uint256,bytes)']({ fromBlock: 0n })
+```
+
+Declarations that differ only in which parameters are `indexed` share a signature, so the last one
+wins. See [Choosing an overload](/guides/reading#choosing-an-overload) for how signatures are written.
+
 ## Using it as a value
 
 Like read and write creators, an event creator carries its own metadata, which is handy when a

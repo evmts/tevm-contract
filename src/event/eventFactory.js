@@ -1,9 +1,11 @@
 import { formatAbi } from '@tevm/utils'
+import { addOverloads } from '../overloads.js'
 
 /**
  * Creates the event action creators from the given parameters.
  * This factory function generates a set of typed event creators for a contract,
  * allowing for easy and type-safe creation of event filters.
+ * An overloaded name resolves to its last declaration. Its canonical signatures reach every overload.
  *
  * @param {object} params - The parameters for creating event action creators.
  * @param {ReadonlyArray<import('@tevm/utils').AbiEvent>} params.events - The ABI of the contract events.
@@ -40,38 +42,44 @@ import { formatAbi } from '@tevm/utils'
  * })
  * ```
  */
-export const eventsFactory = ({ events, bytecode, deployedBytecode, address }) =>
-	Object.fromEntries(
-		events.map((eventAbi) => {
-			const { name: eventName } = eventAbi
-			/** @type {[import('@tevm/utils').AbiEvent]} */
-			const abi = [eventAbi]
-			const humanReadableAbi = formatAbi(abi)
-			/**
-			 * Creates an event filter for a specific event.
-			 * @param {object} [params] - The parameters for creating the event filter.
-			 * @param {import('@tevm/utils').BlockNumber | import('@tevm/utils').BlockTag} [params.fromBlock] - The starting block for the filter.
-			 * @param {import('@tevm/utils').BlockNumber | import('@tevm/utils').BlockTag} [params.toBlock] - The ending block for the filter.
-			 * @param {object} [params.args] - The indexed arguments to filter by.
-			 * @param {boolean} [params.strict] - Whether to use strict matching for arguments.
-			 */
-			const creator = (params) => {
-				return {
-					eventName,
-					abi: abi.slice(),
-					humanReadableAbi: [...humanReadableAbi],
-					bytecode,
-					deployedBytecode,
-					address,
-					...params,
-				}
+export const eventsFactory = ({ events, bytecode, deployedBytecode, address }) => {
+	/** @param {import('@tevm/utils').AbiEvent} eventAbi */
+	const createFilter = (eventAbi) => {
+		const { name: eventName } = eventAbi
+		/** @type {[import('@tevm/utils').AbiEvent]} */
+		const abi = [eventAbi]
+		const humanReadableAbi = formatAbi(abi)
+		/**
+		 * Creates an event filter for a specific event.
+		 * @param {object} [params] - The parameters for creating the event filter.
+		 * @param {import('@tevm/utils').BlockNumber | import('@tevm/utils').BlockTag} [params.fromBlock] - The starting block for the filter.
+		 * @param {import('@tevm/utils').BlockNumber | import('@tevm/utils').BlockTag} [params.toBlock] - The ending block for the filter.
+		 * @param {object} [params.args] - The indexed arguments to filter by.
+		 * @param {boolean} [params.strict] - Whether to use strict matching for arguments.
+		 */
+		const creator = (params) => {
+			return {
+				eventName,
+				abi: abi.slice(),
+				humanReadableAbi: [...humanReadableAbi],
+				bytecode,
+				deployedBytecode,
+				address,
+				...params,
 			}
-			creator.abi = abi.slice()
-			creator.eventName = eventName
-			creator.humanReadableAbi = [...humanReadableAbi]
-			creator.bytecode = bytecode
-			creator.deployedBytecode = deployedBytecode
-			creator.address = address
-			return [eventName, creator]
-		}),
+		}
+		creator.abi = abi.slice()
+		creator.eventName = eventName
+		creator.humanReadableAbi = [...humanReadableAbi]
+		creator.bytecode = bytecode
+		creator.deployedBytecode = deployedBytecode
+		creator.address = address
+		return creator
+	}
+
+	return addOverloads(
+		Object.fromEntries(events.map((eventAbi) => [eventAbi.name, createFilter(eventAbi)])),
+		events,
+		createFilter,
 	)
+}

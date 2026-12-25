@@ -177,6 +177,33 @@ it('matches viem calldata, return data, error payloads and event topics for gene
 	)
 }, 30_000)
 
+it('selects every generated function and event overload by its canonical signature', async () => {
+	await fc.assert(
+		fc.property(parameters, parameters, (first, second) => {
+			fc.pre(first.types.join() !== second.types.join())
+			const contract = createContract({
+				abi: [first, second].flatMap(
+					({ abi: inputs }): Abi => [
+						{ type: 'function', name: 'f', stateMutability: 'view', inputs, outputs: [] },
+						{ type: 'event', name: 'E', inputs },
+					],
+				),
+			})
+			const read = contract.read as Record<string, (...args: unknown[]) => Action>
+			const events = contract.events as Record<string, () => { abi: Abi }>
+			expect([Object.keys(read), Object.keys(events)]).toEqual([['f'], ['E']])
+			for (const { abi, types, values } of [first, second]) {
+				const signature = `(${types.join(',')})`
+				expect(encodeFunctionData(read[`f${signature}`]!(...values))).toBe(
+					concatHex([slice(signatureHash('f', types), 0, 4), encodeAbiParameters(abi, values)]),
+				)
+				expect(encodeEventTopics({ abi: events[`E${signature}`]!().abi })).toEqual([signatureHash('E', types)])
+			}
+		}),
+		options,
+	)
+}, 30_000)
+
 it('uses the correct selector when a read and write overload both accept zero', () => {
 	const contract = createContract({
 		humanReadableAbi: ['function f(uint8) view', 'function f(uint16)'] as const,

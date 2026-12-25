@@ -11,6 +11,7 @@ import type {
 	Hex,
 	ParseAbi,
 } from '@tevm/utils'
+import type { CanonicalSignature, OverloadedItem } from '../OverloadCreators.js'
 
 /**
  * Extracts event arguments from an ABI.
@@ -52,6 +53,65 @@ export type MaybeExtractEventArgsFromAbi<
 export type ValueOf<T> = T[keyof T]
 
 /**
+ * The filter creator for one event.
+ * @template TAbi - The JSON ABI that declares the event.
+ * @template TEventName - The name of the event.
+ * @template TBytecode - The bytecode of the contract.
+ * @template TDeployedBytecode - The deployed bytecode of the contract.
+ * @template TAddressArgs - The address field attached to each filter.
+ */
+type EventCreator<
+	TAbi extends Abi,
+	TEventName extends ExtractAbiEventNames<TAbi>,
+	TBytecode extends Hex | undefined,
+	TDeployedBytecode extends Hex | undefined,
+	TAddressArgs,
+> = (<
+	TStrict extends boolean = false,
+	TFromBlock extends BlockNumber | BlockTag | undefined = undefined,
+	TToBlock extends BlockNumber | BlockTag | undefined = undefined,
+>(
+	params?: Pick<
+		// CreateEventFilterParameters create viem like parameters
+		// we are taking the subset that aren't implied already from Contract.event.eventName specification
+		// such as abi, eventName etc.
+		CreateEventFilterParameters<
+			ExtractAbiEvent<TAbi, TEventName>,
+			TAbi,
+			TStrict,
+			TFromBlock,
+			TToBlock,
+			TEventName,
+			MaybeExtractEventArgsFromAbi<TAbi, TEventName>
+		>,
+		'fromBlock' | 'toBlock' | 'args' | 'strict'
+	>,
+	// Return the following parameters. It merges the supplied parameters with the event name and abi etc.
+) => CreateEventFilterParameters<
+	ExtractAbiEvent<TAbi, TEventName>,
+	TAbi,
+	TStrict,
+	TFromBlock,
+	TToBlock,
+	TEventName,
+	MaybeExtractEventArgsFromAbi<TAbi, TEventName>
+> & {
+	eventName: TEventName
+	humanReadableAbi: FormatAbi<[ExtractAbiEvent<TAbi, TEventName>]>
+	abi: [ExtractAbiEvent<TAbi, TEventName>]
+	bytecode: TBytecode
+	deployedBytecode: TDeployedBytecode
+	// if you use the action creator without supplying arguments it's the same shape but missing args
+	// can be useful for lazily evaluating
+} & TAddressArgs) & {
+	eventName: TEventName
+	humanReadableAbi: FormatAbi<[ExtractAbiEvent<TAbi, TEventName>]>
+	abi: [ExtractAbiEvent<TAbi, TEventName>]
+	bytecode: TBytecode
+	deployedBytecode: TDeployedBytecode
+} & TAddressArgs
+
+/**
  * A mapping of event names to action creators for events. Can be used to create event filters in a typesafe way.
  * @template TSourceAbi - The JSON or human-readable ABI of the contract.
  * @template TBytecode - The bytecode of the contract.
@@ -89,48 +149,16 @@ export type EventActionCreator<
 	TAddressArgs = TAddress extends undefined ? {} : { address: TAddress },
 	TAbi extends Abi = TSourceAbi extends readonly string[] ? ParseAbi<TSourceAbi> : Extract<TSourceAbi, Abi>,
 > = {
-	[TEventName in ExtractAbiEventNames<TAbi>]: (<
-		TStrict extends boolean = false,
-		TFromBlock extends BlockNumber | BlockTag | undefined = undefined,
-		TToBlock extends BlockNumber | BlockTag | undefined = undefined,
-	>(
-		params?: Pick<
-			// CreateEventFilterParameters create viem like parameters
-			// we are taking the subset that aren't implied already from Contract.event.eventName specification
-			// such as abi, eventName etc.
-			CreateEventFilterParameters<
-				ExtractAbiEvent<TAbi, TEventName>,
-				TAbi,
-				TStrict,
-				TFromBlock,
-				TToBlock,
-				TEventName,
-				MaybeExtractEventArgsFromAbi<TAbi, TEventName>
-			>,
-			'fromBlock' | 'toBlock' | 'args' | 'strict'
-		>,
-		// Return the following parameters. It merges the supplied parameters with the event name and abi etc.
-	) => CreateEventFilterParameters<
-		ExtractAbiEvent<TAbi, TEventName>,
-		TAbi,
-		TStrict,
-		TFromBlock,
-		TToBlock,
-		TEventName,
-		MaybeExtractEventArgsFromAbi<TAbi, TEventName>
-	> & {
-		eventName: TEventName
-		humanReadableAbi: FormatAbi<[ExtractAbiEvent<TAbi, TEventName>]>
-		abi: [ExtractAbiEvent<TAbi, TEventName>]
-		bytecode: TBytecode
-		deployedBytecode: TDeployedBytecode
-		// if you use the action creator without supplying arguments it's the same shape but missing args
-		// can be useful for lazily evaluating
-	} & TAddressArgs) & {
-		eventName: TEventName
-		humanReadableAbi: FormatAbi<[ExtractAbiEvent<TAbi, TEventName>]>
-		abi: [ExtractAbiEvent<TAbi, TEventName>]
-		bytecode: TBytecode
-		deployedBytecode: TDeployedBytecode
-	} & TAddressArgs
+	[TEventName in ExtractAbiEventNames<TAbi>]: EventCreator<TAbi, TEventName, TBytecode, TDeployedBytecode, TAddressArgs>
+} & {
+	// Overloads share a name, so each one is also reachable by its canonical signature
+	[TOverload in OverloadedItem<
+		ExtractAbiEvent<TAbi, ExtractAbiEventNames<TAbi>>
+	> as CanonicalSignature<TOverload>]: EventCreator<
+		readonly [TOverload],
+		TOverload['name'],
+		TBytecode,
+		TDeployedBytecode,
+		TAddressArgs
+	>
 }

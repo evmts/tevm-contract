@@ -126,6 +126,35 @@ const C = createContract({
 console.log(C.read.value(0n).abi.length) // 2 — both overloads
 ```
 
+### Choosing an overload
+
+Sometimes the arguments fit more than one overload, and encoding the action fails with viem’s
+`AbiItemAmbiguityError`. Select the overload by its canonical signature instead:
+
+```ts
+import { createContract } from '@tevm/contract'
+
+const Pool = createContract({
+  name: 'Pool',
+  humanReadableAbi: [
+    'function quote(uint256 amount) view returns (uint256)',
+    'function quote(int256 amount) view returns (int256)',
+  ] as const,
+})
+
+const action = Pool.read['quote(int256)'](5n)
+console.log(action.functionName) // 'quote'
+console.log(action.abi.length)   // 1 — only the selected overload
+```
+
+A canonical signature is the name and parameter types that Solidity hashes into a selector: no
+spaces, parameter names or modifiers, `uint256` rather than `uint`, and tuples written as their
+component types, such as `submit((address,uint256)[],bytes)`.
+
+Signature keys exist only for names with several signatures within `read`, `write` or `events`. They
+are typed, but not enumerable, so `Object.keys(Pool.read)` is still `['quote']` and a spread copy
+does not include them.
+
 ## Custom errors are attached
 
 Any `error` entries in the ABI are appended to each read action's `abi`. Without them a revert
