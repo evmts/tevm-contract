@@ -479,6 +479,18 @@ describe(createContract.name, () => {
 			deployedBytecode: '0x6002',
 		})
 
+		// The reverse order keeps the latest code, and creators expose the binding before invocation.
+		const codeFirst = contract.withCode('0x6004').withCode('0x6003').withAddress(address)
+		expect(codeFirst.address).toBe(address)
+		expect(codeFirst.code).toBe('0x6003')
+		for (const bound of [withCode, codeFirst]) {
+			const binding = { address, to: address, code: '0x6003' }
+			expect({ ...bound.read.exampleRead }).toMatchObject(binding)
+			expect({ ...bound.write.exampleWrite }).toMatchObject(binding)
+			expect(bound.read.exampleRead('hi', 1n)).toMatchObject(binding)
+			expect(bound.write.exampleWrite('hi', 2n)).toMatchObject(binding)
+		}
+
 		// Mutating one returned action does not leak into subsequent calls.
 		const firstWrite = withCode.write.overloadedWrite('a') as unknown as { functionName: string; abi: unknown[] }
 		firstWrite.functionName = 'mutated'
@@ -489,7 +501,7 @@ describe(createContract.name, () => {
 		expect(contract.address).toBeUndefined()
 	})
 
-	it('checksum-normalizes lowercase addresses and rejects invalid addresses in withAddress', () => {
+	it('checksum-normalizes lowercase addresses and rejects invalid addresses at construction and in withAddress', () => {
 		const contract = createContract({
 			abi: dummyAbi,
 			name: 'DummyContract',
@@ -501,6 +513,11 @@ describe(createContract.name, () => {
 		expect(checksummed.read.exampleReadNoArgs().to).toBe('0x6B175474E89094C44Da98b954EedeAC495271d0F')
 		expect(contract.address).toBeUndefined()
 		expect(() => contract.withAddress('0xnot-an-address' as never)).toThrow()
+
+		const constructed = createContract({ abi: dummyAbi, name: 'DummyContract', address: lowercaseAddress })
+		expect(constructed.address).toBe(checksummed.address)
+		expect(constructed.read.exampleReadNoArgs().to).toBe(checksummed.address)
+		expect(() => createContract({ abi: dummyAbi, address: '0xnot-an-address' as never })).toThrow()
 	})
 
 	it('validates bytecode presence and optional constructor args in deploy', () => {
