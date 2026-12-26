@@ -1,5 +1,15 @@
 # @tevm/contract
 
+## 2.0.0
+
+### Major Changes
+
+- [`8669a84`](https://github.com/evmts/tevm-contract/commit/8669a84f059c0c08fd086c8d9fc4fc769c436a66) Thanks [@roninjin10](https://github.com/roninjin10)! - `createContract` and `withAddress` now type a bound address and its action fields as `Address`. The original string literal could differ from the checksummed value returned at runtime. If you require the exact input spelling, keep the input separately. Use `Address` for the normalized output. Runtime behavior is unchanged.
+
+### Patch Changes
+
+- [`26a1083`](https://github.com/evmts/tevm-contract/commit/26a108343d1606daf3797f9aa1730f898fc2689b) Thanks [@roninjin10](https://github.com/roninjin10)! - Unbound event creators and filters now omit `address`. Spreading an unbound filter into a query preserves the caller's address or address list. Bound filters still supply their contract address.
+
 ## 1.0.1
 
 ### Patch Changes
