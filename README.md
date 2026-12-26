@@ -9,6 +9,8 @@ monorepo. Its Git history was preserved during the extraction.
 
 ## Install
 
+Use Node.js `^24.24.0` or `^26.15.1`.
+
 ```sh
 pnpm add @tevm/contract
 ```
@@ -32,14 +34,18 @@ const greeter = createContract({
 })
 
 const action = greeter.read.greet()
+console.log(action.functionName) // greet
 ```
+
+This builds a description of the call. It sends no request and needs no deployed
+contract. To execute it, use an address where the contract is deployed.
 
 `createContract` accepts either a human-readable ABI or a JSON ABI. The returned value exposes typed read, write,
 event, deployment, `withAddress`, and `withCode` action creators.
 
 ## Development
 
-This repository uses Node.js 26 and pnpm 12.
+Use Node.js 26.15.1 and pnpm 12.30.1 from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -62,21 +68,33 @@ suite to catch execution errors.
 ### TEVM integration
 
 `pnpm test:tevm` runs built `@tevm/contract` actions through TEVM 2.0's memory client on the native and WASM ZEVM engines.
-TEVM 2.0 is not on npm, so the suite bundles the source commit pinned in `test/tevm/package.json`. Setup needs network
-access once. The bundle and test steps run offline.
+The suite bundles the source commit pinned in [the fixture manifest](test/tevm/package.json).
+Start at the repository root. The fixture has a separate lockfile, so a fresh checkout needs
+both installs. Fetch the pinned source into an empty directory.
 
 ```sh
+pnpm install --frozen-lockfile
+pnpm --dir test/tevm --ignore-workspace install --frozen-lockfile --ignore-scripts
 commit=$(node -p "require('./test/tevm/package.json').tevm.commit")
 mkdir -p tmp/tevm
 curl -fsSL "https://codeload.github.com/evmts/tevm/tar.gz/$commit" | tar xz -C tmp/tevm --strip-components=1
-pnpm --dir test/tevm --ignore-workspace install --frozen-lockfile --ignore-scripts
+```
+
+Build the local package and bundle the downloaded source. The test suite runs
+in memory and rejects network requests.
+
+```sh
 pnpm build
 node test/tevm/bundle.mjs tmp/tevm
 pnpm test:tevm
 ```
 
-`bundle.mjs` fails if the bundled TEVM source differs from the pinned digest. To try another TEVM revision, pass
-`--allow-drift`, review the test results, then update the pin. The suite also records these behaviors:
+After editing this package, repeat `pnpm build` and `pnpm test:tevm`. If the
+source pin changes, fetch and bundle that revision again. The [bundler](test/tevm/bundle.mjs)
+and [integration suite](test/tevm.e2e.mjs) both check the TEVM version and source digest.
+`--allow-drift` only relaxes the bundler check. The test still fails on a mismatched manifest.
+
+The suite also records these behaviors.
 
 - Overloaded events: this package filters by the last declaration, while TEVM's `packages/contract` copy resolves to the
   first. Pass the full `contract.abi` to `getContractEvents` to receive every overload.
