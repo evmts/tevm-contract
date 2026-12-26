@@ -5,8 +5,10 @@ description: Building type-safe event filters with contract.events.
 
 # Events and filters
 
-Every `event` in the ABI becomes an action creator on `contract.events`. Calling one returns an
-event-filter object suitable for `eth_getLogs`-style APIs.
+Every `event` in the ABI becomes an action creator on `contract.events`. Calling one returns a
+filter for `client.getContractEvents`. This method reads `abi`, `eventName` and indexed
+`args` to build the topic list and decode matching logs. The lower-level viem
+`getLogs` method expects an `event` or `events` field instead.
 
 ## The basics
 
@@ -87,6 +89,18 @@ every occurrence of the event at that address:
 const all = Dai.events.Transfer()
 ```
 
+An unbound contract omits `address` from both the creator and the filter. You can
+supply one address or a list when you run the query. Without an address, the
+query can match any emitter. A bound filter carries its own address, so ordinary
+object spread order applies.
+
+```ts
+import { ERC20 } from '@tevm/contract'
+
+const filter = ERC20.events.Transfer({ fromBlock: 21_000_000n })
+const transfers = await client.getContractEvents({ address: Dai.address, ...filter })
+```
+
 ## Using it as a value
 
 Like read and write creators, an event creator carries its own metadata, which is handy when a
@@ -105,29 +119,18 @@ log back:
 
 ```ts
 import { SimpleContract } from '@tevm/contract'
-import { createMemoryClient, PREFUNDED_ACCOUNTS } from 'tevm'
+import { createMemoryClient } from 'tevm'
 
 const client = createMemoryClient()
 await client.tevmReady()
 
-const deployResult = await client.tevmDeploy({
-  from: PREFUNDED_ACCOUNTS[0].address,
-  ...SimpleContract.deploy(0n),
-  addToMempool: true,
-})
-await client.tevmMine({ blockCount: 1 })
-
+const deployResult = await client.tevmDeploy(SimpleContract.deploy(0n))
 if (!deployResult.createdAddress) throw new Error('deployment failed')
 const Counter = SimpleContract.withAddress(deployResult.createdAddress)
 
-await client.tevmContract({
-  ...Counter.write.set(42n),
-  from: PREFUNDED_ACCOUNTS[0].address,
-  addToMempool: true,
-})
-await client.tevmMine({ blockCount: 1 })
+await client.tevmContract({ ...Counter.write.set(42n), addToBlockchain: true })
 
-const logs = await client.getLogs(
+const logs = await client.getContractEvents(
   Counter.events.ValueSet({ fromBlock: 0n, toBlock: 'latest' }),
 )
 
@@ -152,9 +155,8 @@ console.log(Object.keys(C.events)) // []
 
 ## Bytecode on filters
 
-Event filters also carry `bytecode` and `deployedBytecode` when the contract has them. This
-lets an executor resolve logs for a contract that has not been deployed to a persistent
-address — the same trick `withCode` enables for reads.
+Event filters carry `bytecode` and `deployedBytecode` when available. These fields
+are metadata. Supply `address` to restrict the query to a particular emitter.
 
 ## Anonymous events
 

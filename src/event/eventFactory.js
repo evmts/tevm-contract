@@ -62,7 +62,8 @@ export const eventsFactory = ({ events, bytecode, deployedBytecode, address }) =
 					humanReadableAbi: [...humanReadableAbi],
 					bytecode,
 					deployedBytecode,
-					address,
+					// A missing binding must not erase an address supplied by the caller.
+					...(address === undefined ? {} : { address }),
 					...params,
 				}
 			}
@@ -71,7 +72,7 @@ export const eventsFactory = ({ events, bytecode, deployedBytecode, address }) =
 			creator.humanReadableAbi = [...humanReadableAbi]
 			creator.bytecode = bytecode
 			creator.deployedBytecode = deployedBytecode
-			creator.address = address
+			if (address !== undefined) creator.address = address
 			return [eventName, creator]
 		}),
 	)

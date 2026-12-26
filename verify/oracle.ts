@@ -29,7 +29,17 @@ for (const [i, digits] of inputs.entries()) {
 	const c = createContract({ name: 'Probe', abi })
 	const [read, write, events, errors] = rows[i].split(':')
 	assert.deepEqual(Object.keys(c.events), events ? [name] : [])
-	if (events) assert.deepEqual(c.events[name]().abi, [abi[digits.lastIndexOf('4')]])
+	if (events) {
+		const filter = c.events[name]()
+		assert.deepEqual(filter.abi, [abi[digits.lastIndexOf('4')]])
+		assert.equal(Object.hasOwn(c.events[name], 'address'), false)
+		assert.equal(Object.hasOwn(filter, 'address'), false)
+		const address = '0x1111111111111111111111111111111111111111'
+		assert.equal({ address, ...filter }.address, address)
+		const bound = c.withAddress(address).events[name]
+		assert.equal(bound.address, address)
+		assert.equal(bound().address, address)
+	}
 	for (const [lane, expected] of [
 		[c.read, read],
 		[c.write, write],

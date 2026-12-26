@@ -84,6 +84,23 @@ for (const [engine, options] of Object.entries(engines)) {
 			assert.equal(digest(run), COUNTER_DIGEST)
 		})
 
+		test('a caller-selected address restricts an unbound event query to one of two deployed contracts', async () => {
+			const client = await createClient(options)
+			const addresses = []
+			for (const value of [11n, 22n]) {
+				const { createdAddress } = await client.tevmDeploy(SimpleContract.deploy(0n))
+				addresses.push(createdAddress)
+				const counter = SimpleContract.withAddress(createdAddress)
+				await client.tevmContract({ ...counter.write.set(value), addToBlockchain: true })
+			}
+			assert.notEqual(addresses[0], addresses[1])
+			const filter = SimpleContract.events.ValueSet({ fromBlock: 0n, strict: true })
+			const values = async (params) => (await client.getContractEvents(params)).map((log) => log.args.newValue)
+			assert.deepEqual(await values(filter), [11n, 22n])
+			assert.deepEqual(await values({ address: addresses[0], ...filter }), [11n])
+			assert.deepEqual(await values({ address: addresses[1], ...filter }), [22n])
+		})
+
 		test('repeated runs are identical and a changed input changes the digest', async () => {
 			const digests = new Set()
 			for (let i = 0; i < 5; i++) digests.add(digest(await runCounter(options)))

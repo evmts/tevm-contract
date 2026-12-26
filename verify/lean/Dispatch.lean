@@ -37,3 +37,25 @@ theorem unsupportedLane (lane : Nat) (xs : List Nat) (h : 2 ≤ lane) :
     omega
 
 #print axioms unsupportedLane
+
+-- The outer option records whether an address key exists. An own key with
+-- undefined value (some none) would clear a caller's existing selection.
+def eventAddress (binding : Option Nat) : Option (Option (List Nat)) :=
+  binding.map fun address => some [address]
+
+def spreadAddress (prior : Option (List Nat)) (field : Option (Option (List Nat))) :=
+  field.getD prior
+
+theorem unbound_preserves_selection (prior : Option (List Nat)) :
+    spreadAddress prior (eventAddress none) = prior := by rfl
+
+theorem bound_selects_emitter (prior : Option (List Nat)) (address : Nat) :
+    spreadAddress prior (eventAddress (some address)) = some [address] := by rfl
+
+theorem never_emits_undefined (binding : Option Nat) :
+    eventAddress binding ≠ some none := by
+  cases binding <;> simp [eventAddress]
+
+#print axioms unbound_preserves_selection
+#print axioms bound_selects_emitter
+#print axioms never_emits_undefined

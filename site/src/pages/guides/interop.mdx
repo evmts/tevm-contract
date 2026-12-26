@@ -102,7 +102,7 @@ console.log(results.map((r) => r.result))
 ### Events
 
 ```ts
-const logs = await client.getLogs(
+const logs = await client.getContractEvents(
   Dai.events.Transfer({
     args: { from: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' },
     fromBlock: 21_000_000n,

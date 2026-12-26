@@ -48,7 +48,7 @@ type JsonAbi<TAbi extends Abi | readonly string[]> = TAbi extends readonly strin
  * )
  *
  * // Create event filter
- * const logs = await client.getLogs(
+ * const logs = await client.getContractEvents(
  *   MyContract.events.Transfer({ fromBlock: 'latest' })
  * )
  * ```

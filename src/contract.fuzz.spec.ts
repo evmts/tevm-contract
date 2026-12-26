@@ -42,6 +42,30 @@ const bytes = (minLength: number, maxLength: number) =>
 	fc.uint8Array({ minLength, maxLength }).map((value) => toHex(value))
 const address = bytes(20, 20).map((hex) => getAddress(hex))
 
+it('preserves address selections independently of event arguments and bindings', () => {
+	const token = createContract({ humanReadableAbi: ['event Moved(address indexed from, uint256 value)'] as const })
+	fc.assert(
+		fc.property(
+			address,
+			address,
+			address,
+			fc.bigInt({ min: 0n, max: 2n ** 64n - 1n }),
+			(first, second, from, fromBlock) => {
+				const params = { args: { from }, fromBlock }
+				const filter = token.events.Moved(params)
+				const selection = [first, second]
+				expect({ address: selection, ...filter }.address).toBe(selection)
+				const bound = token.withAddress(first).events.Moved(params)
+				expect(bound.address).toBe(first)
+				expect(encodeEventTopics(bound)).toEqual(encodeEventTopics(filter))
+				expect({ address: second, ...filter }).toMatchObject({ address: second, ...params })
+				expect(token.events.Moved).not.toHaveProperty('address')
+			},
+		),
+		options,
+	)
+})
+
 // Keep the canonical Solidity signature alongside the JSON ABI. Values are drawn
 // after the shape so every element of an array has the same type but its own value.
 type Shape = { parameter: AbiParameter; signature: string; values: fc.Arbitrary<unknown> }

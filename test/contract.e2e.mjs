@@ -3,8 +3,10 @@ import { createRequire } from 'node:module'
 import { test } from 'node:test'
 import { createEVM } from '@ethereumjs/evm'
 import { createAddressFromString } from '@ethereumjs/util'
-import { ErrorContract, SimpleContract } from '@tevm/contract'
+import { ERC20, ErrorContract, SimpleContract } from '@tevm/contract'
 import {
+	createPublicClient,
+	custom,
 	decodeErrorResult,
 	decodeEventLog,
 	decodeFunctionResult,
@@ -76,3 +78,117 @@ test('the CommonJS entry decodes a custom error from a real revert', async () =>
 	assert.equal(decoded.errorName, 'ErrorWithSingleParam')
 	assert.deepEqual(decoded.args, [100n])
 })
+
+async function emitFromTwoContracts(contract) {
+	const evm = await createEVM()
+	const addresses = []
+	const logs = []
+	for (const value of [11n, 22n]) {
+		const counter = contract.withAddress(await deploy(evm, contract.deploy(0n)))
+		const { execResult } = await execute(evm, counter.write.set(value))
+		assert.equal(execResult.exceptionError, undefined)
+		assert.equal(execResult.logs?.length, 1)
+		const [address, topics, data] = execResult.logs[0]
+		addresses.push(counter.address)
+		logs.push({
+			address: toHex(address),
+			topics: topics.map((topic) => toHex(topic)),
+			data: toHex(data),
+			blockHash: toHex(1, { size: 32 }),
+			blockNumber: '0x1',
+			transactionHash: toHex(value, { size: 32 }),
+			transactionIndex: toHex(logs.length),
+			logIndex: toHex(logs.length),
+			removed: false,
+		})
+	}
+	assert.notEqual(addresses[0], addresses[1])
+
+	// In-memory eth_getLogs: an absent or undefined address matches every contract.
+	const requests = []
+	const client = createPublicClient({
+		transport: custom(
+			{
+				async request({ method, params: [filter] }) {
+					assert.equal(method, 'eth_getLogs')
+					requests.push(filter)
+					return logs.filter(
+						(log) =>
+							(filter.address === undefined ||
+								[filter.address].flat().some((item) => getAddress(item) === getAddress(log.address))) &&
+							filter.topics.every((topic, i) => topic === null || [topic].flat().includes(log.topics[i])),
+					)
+				},
+			},
+			{ retryCount: 0 },
+		),
+	})
+	const query = async (filter) =>
+		(await client.getContractEvents(filter)).map((log) => [getAddress(log.address), log.args.newValue])
+
+	return { addresses, query, requests }
+}
+
+for (const [format, contract] of [
+	['ESM', SimpleContract],
+	['CommonJS', require('@tevm/contract').SimpleContract],
+]) {
+	test(`${format}: event filters select one or all emitters as requested`, async () => {
+		const {
+			addresses: [first, second],
+			query,
+		} = await emitFromTwoContracts(contract)
+		const range = { fromBlock: 'earliest', toBlock: 'latest' }
+		const unbound = contract.events.ValueSet(range)
+
+		assert.deepEqual(await query(unbound), [
+			[first, 11n],
+			[second, 22n],
+		])
+		assert.deepEqual(await query({ ...unbound, address: first }), [[first, 11n]])
+		assert.deepEqual(await query({ address: first, ...contract.withAddress(second).events.ValueSet(range) }), [
+			[second, 22n],
+		])
+	})
+
+	test(`${format}: spreading an unbound event filter preserves the caller's address`, async () => {
+		const {
+			addresses: [first],
+			query,
+			requests,
+		} = await emitFromTwoContracts(contract)
+		const unbound = contract.events.ValueSet({ fromBlock: 'earliest', toBlock: 'latest' })
+
+		const events = await query({ address: first, ...unbound })
+
+		// With an own `address: undefined`, this also returns the second contract's 22n event.
+		assert.deepEqual(events, [[first, 11n]])
+		assert.equal(requests[0].address, first)
+	})
+
+	test(`${format}: queries retain the explicit address list even when it excludes all emitters`, async () => {
+		const {
+			addresses: [first],
+			query,
+		} = await emitFromTwoContracts(contract)
+		const other = '0x1111111111111111111111111111111111111111'
+		const filter = contract.events.ValueSet()
+		assert.deepEqual(await query({ address: [other], ...filter }), [])
+		assert.deepEqual(await query({ address: [first, other], ...filter }), [[first, 11n]])
+	})
+
+	test(`${format}: viem sends the event topic and indexed argument with an explicit target`, async () => {
+		const {
+			addresses: [first, second],
+			requests,
+			query,
+		} = await emitFromTwoContracts(contract)
+		const token = format === 'ESM' ? ERC20 : require('@tevm/contract').ERC20
+		const filter = token.events.Transfer({ args: { from: second }, fromBlock: 0n, toBlock: 3n, strict: true })
+		assert.deepEqual(await query({ address: first, ...filter }), [])
+		assert.deepEqual(requests[0].topics, encodeEventTopics(filter))
+		assert.equal(requests[0].address, first)
+		assert.equal(requests[0].fromBlock, '0x0')
+		assert.equal(requests[0].toBlock, '0x3')
+	})
+}

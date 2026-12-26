@@ -227,7 +227,7 @@ const ENTRIES: Entry[] = [
 			fromBlock: 'latest',
 			args: { from: VITALIK },
 		},
-		consumers: ['client.eth.getLogs(filter)', 'viem getLogs', 'wagmi useWatchContractEvent'],
+		consumers: ['client.getContractEvents(filter)', 'viem getContractEvents', 'wagmi useWatchContractEvent'],
 	},
 	{
 		group: 'events',
@@ -240,7 +240,7 @@ const ENTRIES: Entry[] = [
 			address: DAI,
 			fromBlock: 'latest',
 		},
-		consumers: ['client.eth.getLogs(filter)', 'viem getLogs', 'wagmi useWatchContractEvent'],
+		consumers: ['client.getContractEvents(filter)', 'viem getContractEvents', 'wagmi useWatchContractEvent'],
 	},
 	{
 		group: 'deploy',

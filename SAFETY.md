@@ -8,7 +8,7 @@ No native ownership transfers occur here. JS collection sizes scale with caller
 input, so bound untrusted ABI sizes upstream.
 
 
-src/Contract.ts [ARG] 884fda547f3da03d2512c8202df38b7912b1e1a624d2470f9a1d2a549501e0e0 Type declarations or exports delegate runtime construction to audited factories. 
+src/Contract.ts [ARG] 83304af48a77ed641346ccfed9ce5098f3829fe04b665423274673a578babf1d Type declarations or exports delegate runtime construction to audited factories. 
 
 src/CreateContractFn.ts [ARG] 86679b978d76d22ca21ceb91ebf58564661b2e13e135e348d71c030f7599829d Type declarations or exports delegate runtime construction to audited factories. 
 
@@ -30,7 +30,7 @@ src/createContract.js [TEST] e820db85225cdc80414e02dd62787092aac47cd5bf68fdd4b04
 
 src/event/EventActionCreator.ts [ARG] b98eb5a37d6f1b21af28cfc2af1600b5c3c9873eff75a1901266c10bcc654ccd Type declarations or exports delegate runtime construction to audited factories. 
 
-src/event/eventFactory.js [FUZZ] cdfcdf3bd71c4e259ea1bc2437316a4f3be12e25661776243662e87114477cef verify/oracle.ts checks event presence and ABI. Creator metadata mutations precede publication. Calls copy outer arrays. 
+src/event/eventFactory.js [FUZZ] 9aa28c8afb357b0b15de907b77ebe115b8df728c705b2a97166a95b6c37f4992 verify/oracle.ts checks event presence, ABI and bound or omitted addresses. Creator metadata mutations precede publication. Calls copy outer arrays. 
 
 src/functionActions.js [FUZZ] dcc97bb01567e459ae9c79cbc83b6ef09b39c70fa3f02abf40da60bf5c0de384 verify/oracle.ts checks Map insertion order, last metadata and fresh action arrays. Object.fromEntries creates own keys. Formatting delegates to formatAbi. 
 

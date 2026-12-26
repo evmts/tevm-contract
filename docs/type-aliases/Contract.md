@@ -45,7 +45,7 @@ const result = await client.tevmContract(
 )
 
 // Create event filter
-const logs = await client.getLogs(
+const logs = await client.getContractEvents(
   MyContract.events.Transfer({ fromBlock: 'latest' })
 )
 ```
