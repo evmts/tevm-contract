@@ -34,3 +34,14 @@ describe('prebuilt contract exports', () => {
 		expect(ErrorContract.write.revertWithSimpleCustomError.functionName).toBe('revertWithSimpleCustomError')
 	})
 })
+
+describe('prebuilt contract constructor edge cases', () => {
+	it('preserves falsy constructor arguments in their original positions', () => {
+		expect(AdvancedContract.deploy(0n, false, '', '0x0000000000000000000000000000000000000000').args).toEqual([
+			0n,
+			false,
+			'',
+			'0x0000000000000000000000000000000000000000',
+		])
+	})
+})
