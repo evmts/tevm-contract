@@ -20,7 +20,8 @@ import {
 ```
 
 Each is a plain [`Contract`](/api/contract) with `bytecode` and `deployedBytecode` populated, so
-`deploy()` works out of the box and `withCode(...)`/`tevmSetAccount` can seed state directly.
+`deploy()` can build a deployment action. Use `withCode(...)` for a runtime override or
+`tevmSetAccount` to seed code and storage directly.
 
 ## `SimpleContract`
 

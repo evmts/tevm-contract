@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { test } from 'node:test'
 import { createEVM } from '@ethereumjs/evm'
 import { createAddressFromString } from '@ethereumjs/util'
-import { ERC20, ErrorContract, SimpleContract } from '@tevm/contract'
+import { createContract, ERC20, ErrorContract, SimpleContract } from '@tevm/contract'
 import {
 	createPublicClient,
 	custom,
@@ -34,6 +34,31 @@ function execute(evm, action) {
 		gasLimit: 200_000n,
 	})
 }
+
+test('the guide counter encodes constructor arguments only in deployment input', async () => {
+	const Counter = createContract({
+		name: 'Counter',
+		humanReadableAbi: [
+			'constructor(uint256 initialValue)',
+			'function get() view returns (uint256)',
+			'function set(uint256 newValue)',
+		],
+		bytecode: SimpleContract.bytecode,
+		deployedBytecode: SimpleContract.deployedBytecode,
+	})
+	const deployment = Counter.deploy(42n)
+	assert.equal(encodeDeployData(deployment), encodeDeployData(SimpleContract.deploy(42n)))
+	const evm = await createEVM()
+	const bound = Counter.withAddress(await deploy(evm, deployment))
+	const read = bound.read.get()
+	const initial = await execute(evm, read)
+	assert.equal(initial.execResult.exceptionError, undefined)
+	assert.equal(decodeFunctionResult({ ...read, data: toHex(initial.execResult.returnValue) }), 42n)
+	const local = Counter.withCode(SimpleContract.deployedBytecode)
+	assert.equal(local.read.get().code, SimpleContract.deployedBytecode)
+	assert.equal(local.write.set(7n).code, SimpleContract.deployedBytecode)
+	assert.equal(Counter.read.get().code, undefined)
+})
 
 test('the ESM entry deploys a counter, reads and writes storage, and decodes its log', async () => {
 	const evm = await createEVM()

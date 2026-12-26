@@ -78,8 +78,8 @@ console.log(MyContract.humanReadableAbi)
 
 ### `code`
 
-`TCode` — runtime bytecode for this specific instance, i.e. creation bytecode already encoded
-with constructor arguments. When present it is attached to every read and write action.
+`TCode` — an optional runtime override attached to read and write actions.
+It skips constructor initialization. Use `deploy(...)` to build a deployment action.
 
 ### `read`
 
@@ -158,7 +158,7 @@ withCode(
 ): Contract<TName, TAbi, TAddress, TBytecode, TDeployedBytecode, Hex>
 ```
 
-Returns a **new** contract whose action creators carry `code`. Lets an executor run functions
+Returns a **new** contract whose read and write actions carry `code`. Lets an executor run functions
 against that bytecode without a deployed account.
 
 ```ts
@@ -170,7 +170,8 @@ console.log(local.read.get().code) // '0x6080...'
 
 ## Chaining
 
-`withAddress` and `withCode` compose, and each narrows the type:
+When you chain `withAddress` and `withCode`, Tevm executes the supplied runtime at the
+selected address for that call. The deployed code stays unchanged.
 
 ```ts
 import { SimpleContract } from '@tevm/contract'

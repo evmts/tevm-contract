@@ -8,9 +8,9 @@ No native ownership transfers occur here. JS collection sizes scale with caller
 input, so bound untrusted ABI sizes upstream.
 
 
-src/Contract.ts [ARG] 83304af48a77ed641346ccfed9ce5098f3829fe04b665423274673a578babf1d Type declarations or exports delegate runtime construction to audited factories. 
+src/Contract.ts [ARG] f5c9cd34aba2bec6b1ccebeead772a9807372ccc3feed5fee213dceeddde1d69 Type declarations or exports delegate runtime construction to audited factories. 
 
-src/CreateContractFn.ts [ARG] 86679b978d76d22ca21ceb91ebf58564661b2e13e135e348d71c030f7599829d Type declarations or exports delegate runtime construction to audited factories. 
+src/CreateContractFn.ts [ARG] c17675c56744873756acc8faca603cf87a05d0e2220dcd3ce5363905a00df8b5 Type declarations or exports delegate runtime construction to audited factories. 
 
 src/CreateContractParams.ts [ARG] def9d23d8616e9e25f7785504aa3f9a241913e9177c403e0deb1800f8da41ed8 Type declarations or exports delegate runtime construction to audited factories. 
 

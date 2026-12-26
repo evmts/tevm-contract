@@ -29,7 +29,7 @@ export const ERC20 = createContract({
     'function approve(address spender, uint256 amount) returns (bool)',
     'event Transfer(address indexed from, address indexed to, uint256 value)',
     'event Approval(address indexed owner, address indexed spender, uint256 value)',
-  ],
+  ] as const,
 })
 
 // `amount` is inferred as `bigint`, `to` as `0x${string}` — from the strings above.
@@ -39,8 +39,8 @@ const action = ERC20.write.transfer('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
 :::warning
 The array must be inferred as a tuple of string literals for this to work. Passing an array
 that has already widened to `string[]` — for example a value read from JSON at runtime, or a
-`const abi: string[] = [...]` annotation — collapses every action creator to `any`. Use
-`as const` if you assign the array to a variable first:
+`const abi: string[] = [...]` annotation — loses the named actions in TypeScript. Use
+`as const` for both inline and separately declared arrays, as in this example.
 
 ```ts
 const abi = ['function balanceOf(address owner) view returns (uint256)'] as const
@@ -107,7 +107,7 @@ import { createContract } from '@tevm/contract'
 // Up front
 const Dai = createContract({
   name: 'Dai',
-  humanReadableAbi: ['function balanceOf(address owner) view returns (uint256)'],
+  humanReadableAbi: ['function balanceOf(address owner) view returns (uint256)'] as const,
   address: '0x6b175474e89094c44da98b954eedeac495271d0f',
 })
 
@@ -121,7 +121,7 @@ import { createContract } from '@tevm/contract'
 // Later, per deployment
 const Token = createContract({
   name: 'Token',
-  humanReadableAbi: ['function balanceOf(address owner) view returns (uint256)'],
+  humanReadableAbi: ['function balanceOf(address owner) view returns (uint256)'] as const,
 })
 
 const onMainnet = Token.withAddress('0x6B175474E89094C44Da98b954EedeAC495271d0F')
@@ -144,25 +144,29 @@ Three separate bytecode fields exist because they mean three different things:
 | --- | --- | --- |
 | `bytecode` | Creation bytecode — the constructor plus the runtime code it returns. | `contract.deploy(...)` |
 | `deployedBytecode` | Runtime code as compiled, without constructor arguments applied. | State setup, `tevmSetAccount` |
-| `code` | Runtime code for this specific instance, i.e. `bytecode` already encoded with constructor arguments. | Attached to every action as `code` |
+| `code` | Runtime override for a call. | Read and write actions |
 
 ```ts
-import { createContract } from '@tevm/contract'
+import { createContract, SimpleContract } from '@tevm/contract'
+import { encodeDeployData } from 'viem'
 
 const Counter = createContract({
   name: 'Counter',
-  humanReadableAbi: ['function get() view returns (uint256)', 'function set(uint256 newValue)'],
-  bytecode: '0x60806040...',
-  deployedBytecode: '0x60806040...',
+  humanReadableAbi: [
+    'constructor(uint256 initialValue)',
+    'function get() view returns (uint256)',
+    'function set(uint256 newValue)',
+  ] as const,
+  bytecode: SimpleContract.bytecode,
+  deployedBytecode: SimpleContract.deployedBytecode,
 })
 
-// `deploy` needs `bytecode`.
-const deployAction = Counter.deploy(42n)
+// Send this input in a deployment transaction to initialize storage to 42.
+const deploymentInput = encodeDeployData(Counter.deploy(42n))
 
-// `withCode` attaches runtime code so actions can execute without a deployed account.
-const withRuntime = Counter.withCode('0x60806040...')
-console.log(withRuntime.read.get().code)
-// '0x60806040...'
+// Execute the runtime directly. The constructor never runs.
+const local = Counter.withCode(SimpleContract.deployedBytecode)
+console.log(local.read.get().code === SimpleContract.deployedBytecode) // true
 ```
 
 In practice you rarely type bytecode by hand. Either use the
@@ -186,7 +190,7 @@ const Counter = createContract({
     'function get() view returns (uint256)',
     'function set(uint256 newValue)',
     'event ValueSet(uint256 newValue)',
-  ],
+  ] as const,
 })
 
 console.log(Object.keys(Counter))

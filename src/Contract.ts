@@ -102,7 +102,7 @@ export type Contract<
 	abi: JsonAbi<TAbi>
 
 	/**
-	 * The runtime bytecode of the contract, encoded with constructor arguments.
+	 * Optional runtime bytecode override for read and write actions. It does not run the constructor.
 	 */
 	code: TCode
 
@@ -238,17 +238,18 @@ export type Contract<
 	) => Contract<TName, TAbi, TNewAddress, TBytecode, TDeployedBytecode, TCode>
 
 	/**
-	 * Updates the bytecode of the contract.
-	 * Returns a new contract instance with the updated code.
-	 * @param {Hex} encodedBytecode - The encoded bytecode of the contract
+	 * Attach a runtime override to the new contract's read and write actions.
+	 * Use deploy(...) to initialize storage through the constructor. Passing encoded
+	 * deployment input here would execute creation code as a function call.
+	 * @param {Hex} encodedBytecode - Runtime bytecode to execute for the call
 	 * @returns {Contract} A new contract instance with updated code
 	 * @example
 	 * ```typescript
 	 * import { SimpleContract } from '@tevm/contract'
 	 *
-	 * const local = SimpleContract.withCode('0x6000')
+	 * const local = SimpleContract.withCode(SimpleContract.deployedBytecode)
 	 * const action = local.read.get()
-	 * console.log(action.code) // '0x6000'
+	 * console.log(action.code === SimpleContract.deployedBytecode) // true
 	 * ```
 	 */
 	withCode: (encodedBytecode: Hex) => Contract<TName, TAbi, TAddress, TBytecode, TDeployedBytecode, Hex>

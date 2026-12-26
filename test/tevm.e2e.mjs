@@ -108,6 +108,18 @@ for (const [engine, options] of Object.entries(engines)) {
 			assert.notEqual(digest(await runCounter(options, 43n)), COUNTER_DIGEST)
 		})
 
+		test('inline runtime skips the constructor and leaves deployed code and storage intact', async () => {
+			const client = await createClient(options)
+			const local = SimpleContract.withCode(SimpleContract.deployedBytecode)
+			assert.equal((await client.tevmContract(local.read.get())).data, 0n)
+			const { createdAddress } = await client.tevmDeploy(SimpleContract.deploy(42n))
+			assert.ok(createdAddress)
+			const deployed = SimpleContract.withAddress(createdAddress)
+			const override = deployed.withCode('0x602b5f5260205ff3')
+			assert.equal((await client.tevmContract(override.read.get())).data, 43n)
+			assert.equal((await client.tevmContract(deployed.read.get())).data, 42n)
+		})
+
 		test('withCode overrides the runtime for one call', async () => {
 			const client = await createClient(options)
 			// PUSH1 43, PUSH0, MSTORE, PUSH1 32, PUSH0, RETURN

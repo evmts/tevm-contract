@@ -64,7 +64,7 @@ export type CreateContractFn = <
 	TBytecode extends undefined | Hex = undefined,
 	// DeployedBytecode is the raw bytecode without constructor
 	TDeployedBytecode extends undefined | Hex = undefined,
-	// Code is Bytecode encoded with constructor arguments
+	// Code overrides the runtime for read and write actions without running the constructor
 	TCode extends undefined | Hex = undefined,
 	THumanReadableAbi extends readonly string[] = TAbi extends readonly string[]
 		? TAbi

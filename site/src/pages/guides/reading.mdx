@@ -172,7 +172,7 @@ The same action object works with viem's `readContract` — see
 
 ## Reading without a deployment
 
-`withCode` attaches runtime bytecode to the contract, and every action creator then carries a
+`withCode` attaches runtime bytecode to the contract, and each read and write action carries a
 `code` field. An executor that supports it can run the function against that code without a
 deployed account.
 
