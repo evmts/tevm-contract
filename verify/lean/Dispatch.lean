@@ -26,3 +26,14 @@ theorem witness : select 1 [0,3,4,2,5] = [3,2] := by decide
 #print axioms eligible
 #print axioms appendOrder
 #print axioms witness
+
+theorem unsupportedLane (lane : Nat) (xs : List Nat) (h : 2 ≤ lane) :
+    select lane xs = [] := by
+  cases hs : select lane xs with
+  | nil => rfl
+  | cons x rest =>
+    have hx : x ∈ select lane xs := by rw [hs]; exact .head _
+    rw [eligible] at hx
+    omega
+
+#print axioms unsupportedLane
