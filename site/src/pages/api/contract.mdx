@@ -134,11 +134,12 @@ console.log(deployParams.args) // [42n]
 ```ts
 withAddress<TNewAddress extends Address>(
   address: TNewAddress,
-): Contract<TName, TAbi, TNewAddress, TBytecode, TDeployedBytecode, TCode>
+): Contract<TName, TAbi, Address, TBytecode, TDeployedBytecode, TCode>
 ```
 
-Returns a **new** contract bound to `address`. The receiver is not modified. Every action
-creator on the result includes `address` and `to`.
+Returns a **new** contract bound to `address`. The receiver is not modified. Reads and writes
+include `address` and `to`. Event filters include `address` only. These fields have type
+`Address` because checksumming can change the casing of the input literal.
 
 **Throws:** whatever `getAddress` throws for a malformed address.
 

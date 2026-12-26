@@ -12,7 +12,7 @@
 	bytecode,
 	deployedBytecode,
 	code,
-}`) => [`Contract`](Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
+}`) => [`Contract`](Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress` *extends* `undefined` ? `undefined` : `Address`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
 
 Defined in: [src/CreateContractFn.ts:59](https://github.com/evmts/tevm-contract/blob/main/src/CreateContractFn.ts#L59)
 
@@ -25,7 +25,7 @@ Creates a tevm Contract instance from a human readable ABI or JSON ABI.
 | ------ | ------ | ------ |
 | `TName` *extends* `string` | - | The name of the contract |
 | `TAbi` *extends* readonly `string`[] \| `Abi` | - | The ABI type (either string[] for human readable or Abi for JSON) |
-| `TAddress` *extends* `undefined` \| `Address` | `undefined` | The contract address type (optional) |
+| `TAddress` *extends* `undefined` \| `Address` | `undefined` | The address input type. Bound contracts store a checksummed Address. |
 | `TBytecode` *extends* `undefined` \| `Hex` | `undefined` | The contract bytecode type (optional) |
 | `TDeployedBytecode` *extends* `undefined` \| `Hex` | `undefined` | The deployed bytecode type (optional) |
 | `TCode` *extends* `undefined` \| `Hex` | `undefined` | The runtime bytecode type (optional) |
@@ -39,7 +39,7 @@ Creates a tevm Contract instance from a human readable ABI or JSON ABI.
 
 ## Returns
 
-[`Contract`](Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
+[`Contract`](Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress` *extends* `undefined` ? `undefined` : `Address`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
 
 ## Examples
 

@@ -218,7 +218,7 @@ export type Contract<
 	 * and event filter actions include `address`. The method returns a new contract.
 	 *
 	 * The address is checksummed with `getAddress` before being stored, so `contract.address` is
-	 * always EIP-55 regardless of the casing passed in.
+	 * typed as Address because checksumming can change the input casing.
 	 *
 	 * @param {Address} address - The address the contract is deployed at
 	 * @returns {Contract} A new contract instance bound to the address
@@ -235,7 +235,7 @@ export type Contract<
 	 */
 	withAddress: <TNewAddress extends Address>(
 		address: TNewAddress,
-	) => Contract<TName, TAbi, TNewAddress, TBytecode, TDeployedBytecode, TCode>
+	) => Contract<TName, TAbi, Address, TBytecode, TDeployedBytecode, TCode>
 
 	/**
 	 * Attach a runtime override to the new contract's read and write actions.

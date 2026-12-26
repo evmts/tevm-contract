@@ -1,4 +1,4 @@
-import { formatAbi, type Hex, parseAbi } from '@tevm/utils'
+import { type Address, formatAbi, type Hex, parseAbi } from '@tevm/utils'
 import { assertType, describe, expect, expectTypeOf, it } from 'vitest'
 import type { Contract } from './Contract.js'
 import { createContract } from './createContract.js'
@@ -8,6 +8,39 @@ describe(createContract.name, () => {
 	const contract = createContract({
 		humanReadableAbi: formatAbi(dummyAbi),
 		name: 'DummyContract',
+	})
+
+	it('types normalized addresses consistently across both binding paths and action kinds', () => {
+		const input = '0x6b175474e89094c44da98b954eedeac495271d0f'
+		const checksum = '0x6B175474E89094C44Da98b954EedeAC495271d0F'
+		const options = {
+			name: 'Counter',
+			humanReadableAbi: [
+				'function get() view returns (uint256)',
+				'function set(uint256 value)',
+				'event ValueSet(uint256 value)',
+			],
+		} as const
+		const unbound = createContract(options)
+		const initial = createContract({ ...options, address: input })
+		const rebound = unbound.withCode('0x00').withAddress(input)
+		expectTypeOf(unbound.address).toEqualTypeOf<undefined>()
+		expectTypeOf(unbound.read.get()).not.toHaveProperty('to')
+		expectTypeOf(initial.address).toEqualTypeOf<Address>()
+		expectTypeOf(initial.read.get().to).toEqualTypeOf<Address>()
+		expectTypeOf(initial.write.set(1n).address).toEqualTypeOf<Address>()
+		expectTypeOf(initial.events.ValueSet.address).toEqualTypeOf<Address>()
+		expectTypeOf(rebound.address).toEqualTypeOf<Address>()
+		expectTypeOf(rebound.read.get.address).toEqualTypeOf<Address>()
+		expectTypeOf(rebound.write.set(1n).to).toEqualTypeOf<Address>()
+		expectTypeOf(rebound.events.ValueSet({}).address).not.toExtend<typeof input>()
+		expectTypeOf(initial.withCode('0x00').address).toEqualTypeOf<Address>()
+		for (const bound of [initial, rebound]) {
+			expect(bound.address).toBe(checksum)
+			expect(bound.read.get().to).toBe(checksum)
+			expect(bound.write.set(1n).address).toBe(checksum)
+			expect(bound.events.ValueSet({}).address).toBe(checksum)
+		}
 	})
 
 	it('should have correct name', () => {

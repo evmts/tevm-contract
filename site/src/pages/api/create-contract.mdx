@@ -24,7 +24,10 @@ function createContract<
   TCode extends undefined | Hex = undefined,
 >(
   params: CreateContractParams<TName, TAbi, TAddress, TBytecode, TDeployedBytecode, TCode>,
-): Contract<TName, THumanReadableAbi, TAddress, TBytecode, TDeployedBytecode, TCode>
+): Contract<
+  TName, THumanReadableAbi, TAddress extends undefined ? undefined : Address,
+  TBytecode, TDeployedBytecode, TCode
+>
 ```
 
 The runtime value is typed as [`CreateContractFn`](#createcontractfn).
@@ -55,7 +58,8 @@ A [`Contract`](/api/contract).
 ## Behaviour notes
 
 - **Address checksumming.** `address` is passed through `getAddress`, so
-  `contract.address` is always EIP-55 checksummed. An invalid address throws.
+  the result has type `Address` when bound. Its EIP-55 spelling may differ from the
+  supplied literal. Unbound contracts retain `undefined`. An invalid address throws.
 - **ABI derivation.** If `abi` is given, `humanReadableAbi` is derived with `formatAbi`. If
   `humanReadableAbi` is given, `abi` is derived with `parseAbi`. Both are always present on the
   result.

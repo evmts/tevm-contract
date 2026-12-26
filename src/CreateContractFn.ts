@@ -8,7 +8,7 @@ import type { CreateContractParams } from './CreateContractParams.js'
  *
  * @typeParam TName - The name of the contract
  * @typeParam TAbi - The ABI type (either string[] for human readable or Abi for JSON)
- * @typeParam TAddress - The contract address type (optional)
+ * @typeParam TAddress - The address input type. Bound contracts store a checksummed Address.
  * @typeParam TBytecode - The contract bytecode type (optional)
  * @typeParam TDeployedBytecode - The deployed bytecode type (optional)
  * @typeParam TCode - The runtime bytecode type (optional)
@@ -80,7 +80,7 @@ export type CreateContractFn = <
 }: CreateContractParams<TName, TAbi, TAddress, TBytecode, TDeployedBytecode, TCode>) => Contract<
 	TName,
 	Extract<TAbi[number], { type: 'event'; anonymous: true }> extends never ? THumanReadableAbi : TAbi,
-	TAddress,
+	TAddress extends undefined ? undefined : Address,
 	TBytecode,
 	TDeployedBytecode,
 	TCode

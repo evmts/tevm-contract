@@ -6,7 +6,7 @@
 
 # Function: createContract()
 
-> **createContract**\<`TName`, `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`, `THumanReadableAbi`\>(`__namedParameters`): [`Contract`](../type-aliases/Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
+> **createContract**\<`TName`, `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`, `THumanReadableAbi`\>(`__namedParameters`): [`Contract`](../type-aliases/Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress` *extends* `undefined` ? `undefined` : `` `0x${string}` ``, `TBytecode`, `TDeployedBytecode`, `TCode`\>
 
 Defined in: [src/createContract.js:73](https://github.com/evmts/tevm-contract/blob/main/src/createContract.js#L73)
 
@@ -34,7 +34,7 @@ allowing for type-safe and easy-to-use contract interfaces.
 
 ## Returns
 
-[`Contract`](../type-aliases/Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
+[`Contract`](../type-aliases/Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress` *extends* `undefined` ? `undefined` : `` `0x${string}` ``, `TBytecode`, `TDeployedBytecode`, `TCode`\>
 
 ## Throws
 
