@@ -36,6 +36,14 @@ describe('prebuilt contract exports', () => {
 })
 
 describe('prebuilt contract constructor edge cases', () => {
+	it('keeps constructor arguments independent across consecutive deploy calls', () => {
+		const first = SimpleContract.deploy(1n)
+		const second = SimpleContract.deploy(2n)
+
+		expect(first.args).toEqual([1n])
+		expect(second.args).toEqual([2n])
+	})
+
 	it('preserves falsy constructor arguments in their original positions', () => {
 		expect(AdvancedContract.deploy(0n, false, '', '0x0000000000000000000000000000000000000000').args).toEqual([
 			0n,
