@@ -10,7 +10,7 @@ parser.parse_args()
 root = Path("verify/smt")
 files = sorted(Path("src").rglob("*.js"))
 proofs = sorted((root / "proofs").glob("*.smt2"))
-if [p.stem for p in proofs] != ["dispatch", "selector"]:
+if [p.stem for p in proofs] != ["action", "dispatch", "selector"]:
     raise SystemExit("unexpected proof inventory")
 pins = json.loads((root / "model_pins.json").read_text())
 if pins != {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in files + proofs}:

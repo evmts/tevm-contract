@@ -78,3 +78,84 @@ describe('@tevm/contract', () => {
 		benchOpts,
 	)
 })
+
+describe('binding and overload workloads', () => {
+	const mixed = createContract({
+		humanReadableAbi: [
+			'function lookup(uint256 id) view returns (bool)',
+			'function lookup(bytes id) pure returns (bool)',
+			'function lookup(address owner)',
+			'function lookup(bool enabled) payable',
+			'error Missing()',
+			'error Denied(address owner)',
+			'event Changed(address indexed sender)',
+		] as const,
+	})
+	const errors = Array.from({ length: 64 }, (_, i) => `error Failed${i}(uint256 id)`)
+	const large = createContract({ humanReadableAbi: ['function touch()', ...errors] })
+	const touch = (large.write as { touch: () => { abi: readonly unknown[] } }).touch
+	const wide = Array.from({ length: 128 }, (_, i) => `function read${i}() view returns (bytes)`)
+
+	bench(
+		'partition a wide ABI with distinct creator names',
+		() => {
+			const contract = createContract({ humanReadableAbi: wide })
+			if (Object.keys(contract.read).length !== wide.length) throw new Error('missing read')
+		},
+		benchOpts,
+	)
+
+	bench(
+		'copy a large custom error tail on each write',
+		() => {
+			if (touch().abi.length !== errors.length + 1) throw new Error('lost errors')
+		},
+		benchOpts,
+	)
+
+	bench(
+		'select the read overloads and retain the shared errors',
+		() => {
+			const action = mixed.read.lookup(42n)
+			if (action.abi.length !== 4 || action.abi[0].type !== 'function') throw new Error('invalid read')
+		},
+		benchOpts,
+	)
+
+	bench(
+		'rebuild an address-bound contract with a runtime code override',
+		() => {
+			const action = erc20AtAddress.withCode('0x6000').read.balanceOf(userAddress)
+			if (action.to !== tokenAddress || action.code !== '0x6000') throw new Error('missing binding')
+		},
+		benchOpts,
+	)
+
+	bench(
+		'rebind a mixed ABI and prepare an indexed filter',
+		() => {
+			const filter = mixed.withAddress(tokenAddress).events.Changed({ args: { sender: userAddress }, strict: true })
+			if (filter.address !== tokenAddress || !filter.strict) throw new Error('invalid filter')
+		},
+		benchOpts,
+	)
+
+	bench(
+		'prepare an unbound read for caller-supplied execution defaults',
+		() => {
+			const merged = { to: tokenAddress, code: '0x00', ...SimpleContract.read.get() }
+			if (merged.to !== tokenAddress || merged.code !== '0x00') throw new Error('lost defaults')
+		},
+		benchOpts,
+	)
+
+	bench(
+		'create a deployment and separate read for the same artifact',
+		() => {
+			const { bytecode } = SimpleContract.deploy(0n)
+			const call = SimpleContract.withCode(SimpleContract.deployedBytecode).read.get()
+			if (call.code === bytecode || call.code !== SimpleContract.deployedBytecode) throw new Error('wrong code')
+		},
+		benchOpts,
+	)
+})

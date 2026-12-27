@@ -11,6 +11,7 @@ import {
 	decodeFunctionData,
 	decodeFunctionResult,
 	encodeAbiParameters,
+	encodeDeployData,
 	encodeErrorResult,
 	encodeEventTopics,
 	encodeFunctionData,
@@ -264,3 +265,124 @@ it('types unbound actions and their readonly ABI with all overloads and errors',
 		expect(action).not.toHaveProperty('to')
 	}
 })
+
+const registry = createContract({
+	humanReadableAbi: [
+		'constructor(bytes initial)',
+		'function readValue() view returns (bytes)',
+		'function store(bytes value)',
+		'event Stored(address indexed sender)',
+		'error InvalidValue(bytes value)',
+	] as const,
+	bytecode: '0x6000',
+})
+
+const payload = bytes(0, 96)
+
+it('commutes address and code updates across action kinds', async () => {
+	await fc.assert(
+		fc.property(address, payload, (target, code) => {
+			const left = registry.withCode(code).withAddress(target)
+			const right = registry.withAddress(target).withCode(code)
+			expect(left.read.readValue()).toStrictEqual(right.read.readValue())
+			expect(left.write.store(code)).toStrictEqual(right.write.store(code))
+			expect(left.events.Stored()).toStrictEqual(right.events.Stored())
+			expect(left.read.readValue()).toMatchObject({ address: target, to: target, code })
+		}),
+		options,
+	)
+})
+
+it('keeps the latest address and latest code independently across rebinding sequences', async () => {
+	await fc.assert(
+		fc.property(fc.array(fc.tuple(address, payload), { minLength: 1, maxLength: 8 }), (steps) => {
+			let current = registry.withAddress(steps[0]![0]).withCode(steps[0]![1])
+			for (const [next, code] of steps) {
+				const previous = current.write.store(code)
+				const rebound = current.withAddress(next)
+				expect(rebound.read.readValue()).toMatchObject({ to: next, code: previous.code })
+				current = rebound.withCode(code)
+				expect(current.events.Stored().address).toBe(next)
+				expect(current.write.store(code)).toMatchObject({ to: next, code, args: [code] })
+				expect(rebound.write.store(code).code).toBe(previous.code)
+			}
+		}),
+		options,
+	)
+}, 30_000)
+
+it('keeps dynamic constructor tails separate from runtime overrides', async () => {
+	await fc.assert(
+		fc.property(address, payload, payload, (target, code, initial) => {
+			const deployment = registry.withAddress(target).withCode(code).deploy(initial)
+			expect(encodeDeployData(deployment)).toBe(
+				concatHex(['0x6000', encodeAbiParameters([{ type: 'bytes' }], [initial])]),
+			)
+			expect(deployment).not.toHaveProperty('code')
+			expect(deployment).not.toHaveProperty('address')
+		}),
+		options,
+	)
+})
+
+it('round trips arbitrary dynamic bytes through the bound action error ABI', async () => {
+	await fc.assert(
+		fc.property(payload, payload, (sent, failed) => {
+			const action = registry.write.store(sent)
+			const data = encodeErrorResult({ abi: registry.abi, errorName: 'InvalidValue', args: [failed] })
+			const decoded = decodeErrorResult({ abi: action.abi, data })
+			expect(decoded.args).toEqual([failed])
+			expect(action.args).toEqual([sent])
+		}),
+		options,
+	)
+})
+
+it('preserves explicit strictness and arbitrary block ranges across code-only bindings', async () => {
+	const block = fc.bigInt({ min: 0n, max: (1n << 64n) - 1n })
+	await fc.assert(
+		fc.property(payload, block, block, fc.boolean(), (code, start, width, strict) => {
+			const params = { fromBlock: start, toBlock: start + width, strict }
+			const filter = registry.withCode(code).events.Stored(params)
+			expect(filter).toMatchObject(params)
+			expect(filter).not.toHaveProperty('address')
+			expect(filter).not.toHaveProperty('code')
+		}),
+		options,
+	)
+})
+
+it('preserves mixed overload declaration order while placing every error last', async () => {
+	const entries = [
+		'function run(uint256) view',
+		'function run(bytes) pure',
+		'function run(bool)',
+		'function run(address) payable',
+		'function other() view',
+		'error Alpha()',
+		'error Beta(uint256)',
+		'event Done()',
+	]
+	await fc.assert(
+		fc.property(fc.shuffledSubarray(entries, { minLength: entries.length }), (declarations) => {
+			const contract = createContract({ humanReadableAbi: declarations })
+			const abi: Abi = contract.abi
+			for (const [group, reads] of [
+				[contract.read, true],
+				[contract.write, false],
+			] as const) {
+				const { run } = group as { run: ((arg: unknown) => Action) & { abi: Abi } }
+				const methods = abi.filter(
+					(entry) =>
+						entry.type === 'function' &&
+						entry.name === 'run' &&
+						['pure', 'view'].includes(entry.stateMutability) === reads,
+				)
+				const errors = abi.filter((entry) => entry.type === 'error')
+				expect(run.abi).toEqual([methods.at(-1)])
+				expect(run(reads ? 0n : true).abi).toEqual([...methods, ...errors])
+			}
+		}),
+		options,
+	)
+}, 30_000)

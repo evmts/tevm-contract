@@ -217,3 +217,97 @@ for (const [format, contract] of [
 		assert.equal(requests[0].toBlock, '0x3')
 	})
 }
+
+async function readCounter(evm, action) {
+	const { execResult } = await execute(evm, action)
+	assert.equal(execResult.exceptionError, undefined)
+	return decodeFunctionResult({ ...action, data: toHex(execResult.returnValue) })
+}
+
+test('rebinding keeps previously prepared calls pointed at their original deployment', async () => {
+	const evm = await createEVM()
+	const left = SimpleContract.withAddress(await deploy(evm, SimpleContract.deploy(7n)))
+	const pending = left.write.set(13n)
+	const right = left.withAddress(await deploy(evm, left.deploy(11n)))
+	assert.notEqual(left.address, right.address)
+	const { execResult } = await execute(evm, pending)
+	assert.equal(execResult.exceptionError, undefined)
+	assert.equal(getAddress(toHex(execResult.logs[0][0])), left.address)
+	assert.equal(await readCounter(evm, right.read.get()), 11n)
+	assert.equal(await readCounter(evm, left.read.get()), 13n)
+})
+
+test('CommonJS writes are readable and their logs decodable through an independently built ESM ABI', async () => {
+	const evm = await createEVM()
+	const cjs = require('@tevm/contract').SimpleContract
+	const value = 2n ** 256n - 1n
+	const writer = cjs.withAddress(await deploy(evm, cjs.deploy(0n)))
+	const reader = createContract({
+		address: writer.address,
+		humanReadableAbi: ['function get() view returns (uint256)', 'event ValueSet(uint256 newValue)'],
+	})
+	const { execResult } = await execute(evm, writer.write.set(value))
+	assert.equal(execResult.exceptionError, undefined)
+	const [, topics, data] = execResult.logs[0]
+	const filter = reader.events.ValueSet()
+	const decoded = decodeEventLog({ abi: filter.abi, data: toHex(data), topics: topics.map((topic) => toHex(topic)) })
+	assert.deepEqual(decoded.args, { newValue: value })
+	assert.equal(await readCounter(evm, reader.read.get()), value)
+})
+
+test('a static execution of a write action leaves storage and logs unchanged', async () => {
+	const evm = await createEVM()
+	const counter = SimpleContract.withAddress(await deploy(evm, SimpleContract.deploy(91n)))
+	const action = counter.write.set(3n)
+	const { execResult } = await evm.runCall({
+		to: createAddressFromString(action.to),
+		data: hexToBytes(encodeFunctionData(action)),
+		isStatic: true,
+		gasLimit: 200_000n,
+	})
+	assert.ok(execResult.exceptionError)
+	assert.equal(execResult.logs?.length ?? 0, 0)
+	assert.equal(await readCounter(evm, counter.read.get()), 91n)
+	assert.equal((await execute(evm, action)).execResult.exceptionError, undefined)
+	assert.equal(await readCounter(evm, counter.read.get()), 3n)
+})
+
+test('a local code override executes against bound storage without replacing deployed code', async () => {
+	const evm = await createEVM()
+	const counter = SimpleContract.withAddress(await deploy(evm, SimpleContract.deploy(9n)))
+	// Return slot zero plus one, without storing it.
+	const local = counter.withCode('0x60005460010160005260206000f3').read.get()
+	const { execResult } = await evm.runCall({
+		to: createAddressFromString(local.to),
+		data: hexToBytes(encodeFunctionData(local)),
+		code: hexToBytes(local.code),
+		gasLimit: 200_000n,
+	})
+	assert.equal(execResult.exceptionError, undefined)
+	assert.equal(decodeFunctionResult({ ...local, data: toHex(execResult.returnValue) }), 10n)
+	assert.equal(await readCounter(evm, counter.read.get()), 9n)
+})
+
+test('a minimal consumer ABI decodes a packaged contract revert without bundling all of its errors', async () => {
+	const evm = await createEVM()
+	const minimal = createContract({
+		address: await deploy(evm, ErrorContract.deploy()),
+		humanReadableAbi: ['function revertWithCustomErrorSingleParam()', 'error ErrorWithSingleParam(uint256 code)'],
+	})
+	const action = minimal.write.revertWithCustomErrorSingleParam()
+	const { execResult } = await execute(evm, action)
+	assert.equal(execResult.exceptionError?.error, 'revert')
+	const decoded = decodeErrorResult({ abi: action.abi, data: toHex(execResult.returnValue) })
+	assert.deepEqual(decoded.args, [100n])
+	assert.equal(decoded.errorName, 'ErrorWithSingleParam')
+})
+
+test('mutating a previously exported filter cannot corrupt a fresh query against real logs', async () => {
+	const { query, addresses } = await emitFromTwoContracts(SimpleContract)
+	const bound = SimpleContract.withAddress(addresses[1])
+	const filter = bound.events.ValueSet()
+	filter.abi.length = 0
+	filter.humanReadableAbi.length = 0
+	filter.address = addresses[0]
+	assert.deepEqual(await query(bound.events.ValueSet({ strict: true })), [[addresses[1], 22n]])
+})
