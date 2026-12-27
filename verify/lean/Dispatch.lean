@@ -59,3 +59,48 @@ theorem never_emits_undefined (binding : Option Nat) :
 #print axioms unbound_preserves_selection
 #print axioms bound_selects_emitter
 #print axioms never_emits_undefined
+
+-- Positions distinguish overloads even when their name and mutability coincide.
+namespace Indexed
+
+structure Entry where
+  pos : Nat
+  name : Nat
+  kind : Nat
+
+def accepts (lane name : Nat) (e : Entry) : Bool :=
+  e.name == name && e.kind / 2 == lane && e.kind < 4
+
+def methods (lane name : Nat) (xs : List Entry) :=
+  (xs.filter (accepts lane name)).map (·.pos)
+
+def errors (xs : List Entry) :=
+  (xs.filter (·.kind == 5)).map (·.pos)
+
+def creator (lane name : Nat) (xs : List Entry) :=
+  (methods lane name xs).getLast?
+
+def action (lane name : Nat) (xs : List Entry) :=
+  methods lane name xs ++ errors xs
+
+theorem membership (lane name pos : Nat) (xs : List Entry) :
+    pos ∈ methods lane name xs ↔
+    ∃ e ∈ xs, (e.name = name ∧ e.kind / 2 = lane ∧ e.kind < 4) ∧ e.pos = pos := by
+  simp [methods, accepts, and_assoc]
+
+-- Concatenating ABI fragments preserves the order of each overload group,
+-- but every error, including one from the first fragment, follows all methods.
+theorem action_append (lane name : Nat) (xs ys : List Entry) :
+    action lane name (xs ++ ys) =
+      methods lane name xs ++ methods lane name ys ++ errors xs ++ errors ys := by
+  simp [action, methods, errors, List.append_assoc]
+
+theorem creator_append (lane name : Nat) (xs : List Entry) (e : Entry) :
+    creator lane name (xs ++ [e]) =
+      if accepts lane name e then some e.pos else creator lane name xs := by
+  cases h : accepts lane name e <;> simp [creator, methods, h]
+
+#print axioms membership
+#print axioms action_append
+#print axioms creator_append
+end Indexed

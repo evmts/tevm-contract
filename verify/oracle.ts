@@ -2,16 +2,25 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { encodeFunctionData, toFunctionSelector } from 'viem'
+import { type Abi, encodeFunctionData, toFunctionSelector } from 'viem'
 import { createContract } from '../src/createContract.js'
 
+function oracle(inputs: string[], ...args: string[]) {
+	const dir = mkdtempSync(`${tmpdir()}/dispatch-`)
+	try {
+		const file = `${dir}/cases`
+		writeFileSync(file, inputs.join('\n'))
+		const output = execFileSync('verify/lean/.lake/build/bin/oracle', [file, ...args], { encoding: 'utf8' })
+		const rows = output.trimEnd().split('\n')
+		assert.equal(rows.length, inputs.length)
+		return rows
+	} finally {
+		rmSync(dir, { recursive: true, force: true })
+	}
+}
+
 const inputs = Array.from({ length: 6 ** 5 }, (_, i) => i.toString(6).padStart(5, '0'))
-const dir = mkdtempSync(`${tmpdir()}/dispatch-`)
-const file = `${dir}/cases`
-writeFileSync(file, inputs.join('\n'))
-const rows = execFileSync('verify/lean/.lake/build/bin/oracle', [file], { encoding: 'utf8' }).trimEnd().split('\n')
-rmSync(dir, { recursive: true })
-assert.equal(rows.length, inputs.length)
+const rows = oracle(inputs)
 for (const [i, digits] of inputs.entries()) {
 	const name = ['probe', '__proto__', 'constructor'][i % 3]
 	const abi = Array.from(digits, (d) => {
@@ -66,3 +75,101 @@ for (const [i, digits] of inputs.entries()) {
 	}
 }
 console.log(inputs.length, 'Lean differential vectors')
+
+// Distinct widths make every declaration identifiable even within a single
+// mutability. Each generated case starts from a separate seed.
+const names = ['probe', 'other', '__proto__', 'constructor']
+function generate(seed: number) {
+	let state = seed
+	const draw = (limit: number) => {
+		state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+		return Math.floor((state / 2 ** 32) * limit)
+	}
+	return Array.from({ length: 1 + draw(24) }, () => String.fromCharCode(65 + draw(6 * names.length))).join('')
+}
+
+function at<T>(items: readonly T[], index: unknown, field: string): T {
+	assert.ok(typeof index === 'number' && Number.isSafeInteger(index), `Invalid ${field} index: ${String(index)}`)
+	const entry = items[index]
+	assert.ok(entry !== undefined, `${field} index ${index} outside array of length ${items.length}`)
+	return entry
+}
+
+const mutabilities = ['pure', 'view', 'nonpayable', 'payable'] as const
+
+function declaration(letter: string, i: number): Abi[number] {
+	const code = letter.charCodeAt(0) - 65
+	const kind = code % 6
+	const name = at(names, Math.floor(code / 6), 'generated name')
+	const inputs = [{ name: 'x', type: `uint${8 * (i + 1)}` }]
+	if (kind === 4) return { name, inputs, type: 'event' }
+	if (kind === 5) return { name: `Error${i}`, inputs, type: 'error' }
+	return {
+		name,
+		inputs,
+		type: 'function',
+		outputs: [],
+		stateMutability: at(mutabilities, kind, 'mutability'),
+	}
+}
+
+type Group = [name: string, last: Abi[number], entries: Abi]
+
+function parseGroups(groups: unknown, abi: Abi): Group[] {
+	assert.ok(Array.isArray(groups), 'Expected an array of Lean dispatch groups')
+	return groups.map((group: unknown): Group => {
+		assert.ok(Array.isArray(group) && group.length >= 3, 'Expected a name, creator and at least one action entry')
+		const [id, last, ...positions] = group
+		const entries = positions.map((pos) => at(abi, pos, 'action'))
+		return [at(names, id, 'name'), at(abi, last, 'creator'), entries]
+	})
+}
+
+function checkIndexed(letters: string, expected: unknown) {
+	const abi = Array.from(letters, declaration)
+	const contract = createContract({ name: 'Indexed', abi })
+	assert.ok(Array.isArray(expected) && expected.length === 2, 'Expected read and write groups from Lean')
+	for (const [lane, groups] of [
+		[contract.read, parseGroups(expected[0], abi)],
+		[contract.write, parseGroups(expected[1], abi)],
+	] as const) {
+		assert.deepEqual(
+			Object.keys(lane),
+			groups.map(([name]) => name),
+		)
+		for (const [name, last, entries] of groups) {
+			const creator: unknown = Reflect.get(lane, name)
+			assert.ok(
+				typeof creator === 'function' && 'functionName' in creator && 'abi' in creator,
+				`Invalid creator ${name}`,
+			)
+			assert.equal(creator.functionName, name)
+			assert.deepEqual(creator.abi, [last])
+			const action: unknown = creator(0)
+			assert.ok(
+				action && typeof action === 'object' && 'functionName' in action && 'abi' in action,
+				`Invalid action ${name}`,
+			)
+			assert.equal(action.functionName, name)
+			assert.deepEqual(action.abi, entries)
+		}
+	}
+}
+
+const seed = Number(process.env['FUZZ_SEED'] ?? 518833)
+assert.ok(Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff, 'FUZZ_SEED must be a uint32')
+// Include an empty ABI and an interleaving of errors, names and repeated pure methods.
+const cases = [
+	'',
+	'FAGACFLJ',
+	...Array.from({ length: 256 }, (_, i) => generate((seed + Math.imul(i, 0x9e3779b9)) >>> 0)),
+]
+const indexed = oracle(cases, 'indexed')
+for (const [i, letters] of cases.entries()) {
+	try {
+		checkIndexed(letters, JSON.parse(at(indexed, i, 'oracle row')))
+	} catch (cause) {
+		throw new Error(`FUZZ_SEED=${seed} node verify/oracle.ts (indexed case ${i}, input "${letters}")`, { cause })
+	}
+}
+console.log(cases.length, 'indexed Lean differential vectors, seed', seed)

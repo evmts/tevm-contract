@@ -138,6 +138,20 @@ and selection among candidate selectors. They assume opaque hashes and do
 not prove Keccak or the JavaScript engine. Review model correspondence
 before changing any SHA-256 in the audit or pin manifest.
 
+To replay the dispatch checks alone after installing dependencies, run these commands from the repository root.
+
+```sh
+(cd verify/lean && lake build)
+FUZZ_SEED=518833 node verify/oracle.ts
+```
+
+The original 7,776 vectors use one function name per ABI. A second pass checks two fixed cases and 256 seeded
+ABIs with up to 24 declarations. Each position has a distinct parameter width so repeated overloads can be
+distinguished. Lean proves which positions belong to a group, how appending entries updates creator metadata,
+and why each action keeps the methods in declaration order followed by all errors. The runner checks those
+positions and the order of the exposed names against `createContract`. To reproduce a failure, use the printed
+unsigned 32-bit seed and look for the reported case index and input.
+
 | Gate | Observed result |
 | --- | --- |
 | Lean | Dispatch membership, exclusivity, append order, completeness and a mixed witness |
