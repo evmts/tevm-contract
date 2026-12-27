@@ -29,7 +29,7 @@ const action = Dai.write.transfer('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', 
 console.log(action.functionName) // 'transfer'
 console.log(action.args)         // ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', 1000n]
 console.log(action.address)      // '0x6B175474E89094C44Da98b954EedeAC495271d0F'
-console.log(action.to)           // same value — for viem compatibility
+console.log(action.to)           // Tevm and ethers use this field
 ```
 
 `Dai.write.balanceOf` does not exist — `balanceOf` is `view`, so it is on
@@ -41,92 +41,65 @@ A write action carries `abi`, `humanReadableAbi`, `functionName`, `args`, and (w
 `address`/`to`/`code`. It deliberately carries **no** `from`, `value`, `gas`, `nonce`, or
 `maxFeePerGas`. Those are execution concerns and belong to whatever sends the transaction.
 
-The idiom is to spread the action and add the options:
+## Write to a local contract
+
+This example uses `@tevm/contract` and the [Tevm 2.0 memory client](https://github.com/evmts/tevm/tree/main/packages/memory-client) from the Tevm workspace. The 1.x npm package can have different dependencies.
+
+A new memory client starts without mainnet contracts or token balances. Deploy
+`SimpleContract` locally and bind the action to the address returned by Tevm.
+Spread the action into the call and set `addToBlockchain` to mine the write.
 
 ```ts
-import { ERC20 } from '@tevm/contract'
-import { createMemoryClient, PREFUNDED_ACCOUNTS } from 'tevm'
+import { SimpleContract } from '@tevm/contract'
+import { createMemoryClient } from '@tevm/memory-client'
 
 const client = createMemoryClient()
 await client.tevmReady()
 
-const Token = ERC20.withAddress('0x6B175474E89094C44Da98b954EedeAC495271d0F')
-
-await client.tevmContract({
-  ...Token.write.transfer('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', 1000n),
-  from: PREFUNDED_ACCOUNTS[0].address,
-  addToMempool: true,
+const { createdAddress } = await client.tevmDeploy({
+  ...SimpleContract.deploy(0n),
+  addToBlockchain: true,
 })
+if (!createdAddress) throw new Error('Deployment failed')
+const Counter = SimpleContract.withAddress(createdAddress)
 
-await client.tevmMine({ blockCount: 1 })
-```
-
-## Payable functions
-
-`payable` functions appear on `.write` just like `nonpayable` ones. The ETH value is not an ABI
-argument, so it is not a parameter of the action creator — pass `value` alongside the spread
-action.
-
-```ts
-import { createContract } from '@tevm/contract'
-import { createMemoryClient, PREFUNDED_ACCOUNTS } from 'tevm'
-import { parseEther } from 'viem'
-
-const Wrapped = createContract({
-  name: 'WETH',
-  humanReadableAbi: [
-    'function deposit() payable',
-    'function withdraw(uint256 amount)',
-    'function balanceOf(address owner) view returns (uint256)',
-  ],
-  address: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
-})
-
-const client = createMemoryClient()
-await client.tevmReady()
-
-await client.tevmContract({
-  ...Wrapped.write.deposit(),
-  from: PREFUNDED_ACCOUNTS[0].address,
-  value: parseEther('1'),
-  addToMempool: true,
-})
-
-await client.tevmMine({ blockCount: 1 })
+await client.tevmContract({ ...Counter.write.set(42n), addToBlockchain: true })
+console.log((await client.tevmContract(Counter.read.get())).data) // 42n
 ```
 
 ## Simulate first, then send
 
-Because the action object is inert, the *same* object can be executed twice — once as a
-simulation and once for real. Nothing about the action encodes which it is.
+Continue with the same `client` and `Counter`. Without a mining or mempool option,
+Tevm simulates the call. Read the counter after each step to see when the change
+persists.
 
 ```ts
-import { ERC20 } from '@tevm/contract'
-import { createMemoryClient, PREFUNDED_ACCOUNTS } from 'tevm'
+const update = Counter.write.set(100n)
+await client.tevmContract(update)
+console.log((await client.tevmContract(Counter.read.get())).data) // 42n
 
-const client = createMemoryClient()
-await client.tevmReady()
+await client.tevmContract({ ...update, addToBlockchain: true })
+console.log((await client.tevmContract(Counter.read.get())).data) // 100n
+```
 
-const Token = ERC20.withAddress('0x6B175474E89094C44Da98b954EedeAC495271d0F')
-const transfer = Token.write.transfer('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', 1000n)
+## Payable functions
 
-// Simulate — no mempool, no mining.
-const simulated = await client.tevmContract({
-  ...transfer,
-  from: PREFUNDED_ACCOUNTS[0].address,
-  throwOnFail: false,
+Pass the ETH amount as `value` alongside the action. WETH's `deposit()` takes
+zero ABI arguments. This example builds the call parameters only. To execute
+them you need a funded sender and a chain or fork with WETH at this address.
+
+```ts
+import { createContract } from '@tevm/contract'
+import { parseEther } from 'viem'
+
+const Wrapped = createContract({
+  name: 'WETH',
+  humanReadableAbi: ['function deposit() payable'],
+  address: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
 })
 
-if (simulated.errors?.length) {
-  console.error('would revert:', simulated.errors)
-} else {
-  await client.tevmContract({
-    ...transfer,
-    from: PREFUNDED_ACCOUNTS[0].address,
-    addToMempool: true,
-  })
-  await client.tevmMine({ blockCount: 1 })
-}
+const deposit = { ...Wrapped.write.deposit(), value: parseEther('1') }
+console.log(deposit.value) // 1000000000000000000n
 ```
 
 ## Custom errors

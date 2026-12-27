@@ -15,17 +15,25 @@ constructor in the package.
 ## Signature
 
 ```ts
-function createContract<
+import type { Contract, CreateContractParams } from '@tevm/contract'
+import type { Abi, Address, FormatAbi, Hex } from '@tevm/utils'
+
+declare function createContract<
   TName extends string,
   TAbi extends readonly string[] | Abi,
   TAddress extends undefined | Address = undefined,
   TBytecode extends undefined | Hex = undefined,
   TDeployedBytecode extends undefined | Hex = undefined,
   TCode extends undefined | Hex = undefined,
+  THumanReadableAbi extends readonly string[] = TAbi extends readonly string[]
+    ? TAbi
+    : TAbi extends Abi ? FormatAbi<TAbi> : never,
 >(
   params: CreateContractParams<TName, TAbi, TAddress, TBytecode, TDeployedBytecode, TCode>,
 ): Contract<
-  TName, THumanReadableAbi, TAddress extends undefined ? undefined : Address,
+  TName,
+  Extract<TAbi[number], { type: 'event'; anonymous: true }> extends never ? THumanReadableAbi : TAbi,
+  TAddress extends undefined ? undefined : Address,
   TBytecode, TDeployedBytecode, TCode
 >
 ```
@@ -44,7 +52,7 @@ See [`CreateContractParams`](/api/create-contract-params) for the full type. In 
 | `address` | `Address` | no | Checksummed with `getAddress` before being stored. |
 | `bytecode` | `Hex` | no | Creation bytecode. Required by `deploy()`. |
 | `deployedBytecode` | `Hex` | no | Runtime bytecode as compiled. |
-| `code` | `Hex` | no | Runtime bytecode for this instance; attached to every action. |
+| `code` | `Hex` | no | Runtime bytecode attached to read and write actions. |
 
 ## Returns
 
@@ -136,14 +144,12 @@ try {
 import type { CreateContractFn } from '@tevm/contract'
 ```
 
-The type of the `createContract` function itself. Useful when passing `createContract` around
-or wrapping it:
+The type of the `createContract` function itself. Useful when passing `createContract` as a value.
 
 ```ts
 import { createContract, type CreateContractFn } from '@tevm/contract'
 
-const withDefaultName: CreateContractFn = (params) =>
-  createContract({ name: 'Unnamed', ...params })
+const factory: CreateContractFn = createContract
 ```
 
 ## See also
