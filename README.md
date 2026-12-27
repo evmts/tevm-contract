@@ -43,6 +43,12 @@ contract. To execute it, use an address where the contract is deployed.
 `createContract` accepts either a human-readable ABI or a JSON ABI. The returned value exposes typed read, write,
 event, deployment, `withAddress`, and `withCode` action creators.
 
+Keep the ABI literal with `as const` to check constructor arguments at compile time. If the ABI comes from an artifact
+typed as `Abi`, `deploy` forwards the supplied arguments without checking their types.
+
+For overloaded reads and writes, pass the action's `abi`, `functionName` and `args` to the encoder. Its
+`humanReadableAbi` describes only the last matching declaration and may describe a different overload.
+
 ## Development
 
 Use Node.js 26.15.1 and pnpm 12.30.1 from the repository root.
@@ -132,11 +138,11 @@ and selection among candidate selectors. They assume opaque hashes and do
 not prove Keccak or the JavaScript engine. Review model correspondence
 before changing any SHA-256 in the audit or pin manifest.
 
-| Gate | Cloudflare observation |
+| Gate | Observed result |
 | --- | --- |
 | Lean | Dispatch membership, exclusivity, append order, completeness and a mixed witness |
 | Z3 | 2 satisfiable models with unsatisfiable counterexamples, 5 production pins |
-| Testing | 47 Vitest tests, 100% statements, branches, functions and lines, 2 packaged EVM tests |
+| Local testing | 80 Vitest tests with 100% statement, branch, function and line coverage, 11 packaged EVM tests and 2 bundle tests |
 | Differential fuzzing | 7,776 ordered ABI vectors spanning four mutabilities, events and errors, including duplicate and prototype-sensitive names |
 | [Safety audit](SAFETY.md) | 18 reviewed modules, zero drift |
 | Fresh construction + call | Median 3,130 ns, p95 8,320 ns, p99 14,950 ns, IQR 1,510 ns |

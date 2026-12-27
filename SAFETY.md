@@ -8,21 +8,21 @@ No native ownership transfers occur here. JS collection sizes scale with caller
 input, so bound untrusted ABI sizes upstream.
 
 
-src/Contract.ts [ARG] 91ebfe45087096c7c5dcab78df27101b92f77285af61b210240ac8bcde0f4755 Type declarations or exports delegate runtime construction to audited factories. 
+src/Contract.ts [ARG] d8c443a8312f86710dfd6a9d05186d588055455d0641e2f3d85d84a0866b2856 Type declarations or exports delegate runtime construction to audited factories. 
 
 src/CreateContractFn.ts [ARG] 0d4e1ab5e880855d488e26a389b82ff9bcfa0379fb8fc848b27863b6c6b0a7cb Type declarations or exports delegate runtime construction to audited factories. 
 
-src/CreateContractParams.ts [ARG] def9d23d8616e9e25f7785504aa3f9a241913e9177c403e0deb1800f8da41ed8 Type declarations or exports delegate runtime construction to audited factories. 
+src/CreateContractParams.ts [ARG] 8fa393485e882fdd38d2d4105d6f99162975bf5f7b8ddbcc087f2d916221a2aa Type declarations or exports delegate runtime construction to audited factories. 
 
-src/contract-lib/AdvancedContract.s.sol.ts [ARG] c11ed2741eba087d3dcd4cd6d5c24f38703e1f2a69ab9b735aed08c9093fe3de Static contract data and module bindings use trusted literals and shared references. Consumers must avoid mutation. 
+src/contract-lib/AdvancedContract.s.sol.ts [ARG] 80213c443b5302223d9b152500e5e99e209be57c5b7674405c4fc8c71f235160 Static contract data and module bindings use trusted literals and shared references. Consumers must avoid mutation. 
 
-src/contract-lib/ERC20.ts [ARG] 3d02c9eb7e0a8337ffffc3f0f37774ae367ddb26ec41ebebac114881149bd01f Static contract data and module bindings use trusted literals and shared references. Consumers must avoid mutation. 
+src/contract-lib/ERC20.ts [ARG] 8b025d2a0791327e3b3d4c1aa9adceba3beb03aedf04a26a96d752da1eaa6b7a Static contract data and module bindings use trusted literals and shared references. Consumers must avoid mutation. 
 
-src/contract-lib/ERC721.ts [ARG] ffe9f583eff1a8031e242eb439bb128f38f7974b57d94fe1059282430920f9eb Static contract data and module bindings use trusted literals and shared references. Consumers must avoid mutation. 
+src/contract-lib/ERC721.ts [ARG] b2eb8cbfce04f67ee12d780c6c3dbe65ef25d03b92d0387342ee169b55327524 Static contract data and module bindings use trusted literals and shared references. Consumers must avoid mutation. 
 
-src/contract-lib/ErrorContract.s.sol.ts [ARG] 24515649ffdec752787d721682daf35de1ab5a6163973be0af3b25f9b651472e Static contract data and module bindings use trusted literals and shared references. Consumers must avoid mutation. 
+src/contract-lib/ErrorContract.s.sol.ts [ARG] 1c63f55cdcf4ce23b235e99a74d3c3fbc1304732b3e774e70a04c3d66b3fd659 Static contract data and module bindings use trusted literals and shared references. Consumers must avoid mutation. 
 
-src/contract-lib/SimpleContract.s.sol.ts [ARG] 73e9be0b87a6c2d74fa51910028d24c11fe052c049cdc819568300016b055ad2 Static contract data and module bindings use trusted literals and shared references. Consumers must avoid mutation. 
+src/contract-lib/SimpleContract.s.sol.ts [ARG] d09ae9d1212d0d1c5a34f5f2e185db11db80e07476e4a7605b195068447933c6 Static contract data and module bindings use trusted literals and shared references. Consumers must avoid mutation. 
 
 src/contract-lib/index.ts [ARG] a8bd052f11799744b42df51026209f50f61a4c8ebbc4ff289804893e10cc21b9 Static contract data and module bindings use trusted literals and shared references. Consumers must avoid mutation. 
 

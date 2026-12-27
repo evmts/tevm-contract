@@ -55,12 +55,12 @@ import type { Contract } from './Contract.js'
  * @throws {InvalidAddressError} The `createContract` implementation throws if `address` is invalid.
  */
 export type CreateContractParams<
-	TName extends string | undefined | never,
-	TAbi extends readonly string[] | Abi,
-	TAddress extends undefined | Address | never,
-	TBytecode extends undefined | Hex | never,
-	TDeployedBytecode extends undefined | Hex | never,
-	TCode extends undefined | Hex | never,
+	TName extends string | undefined = string | undefined,
+	TAbi extends readonly string[] | Abi = readonly string[] | Abi,
+	TAddress extends undefined | Address = undefined | Address,
+	TBytecode extends undefined | Hex = undefined | Hex,
+	TDeployedBytecode extends undefined | Hex = undefined | Hex,
+	TCode extends undefined | Hex = undefined | Hex,
 > =
 	| {
 			/** Optional name of the contract */

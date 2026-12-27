@@ -179,6 +179,7 @@ export type Contract<
 	 * Builds the parameters needed to deploy the contract. Returns `{ abi, bytecode }`, plus
 	 * `args` when the constructor takes arguments. Constructor argument types are inferred from
 	 * the `constructor` entry in the ABI.
+	 * When the ABI is only known as `Abi`, arguments are accepted without type checking.
 	 *
 	 * Requires the contract to have been created with `bytecode`.
 	 *
@@ -206,11 +207,13 @@ export type Contract<
 	 * ```
 	 */
 	deploy: (
-		...args: EncodeDeployDataParameters<JsonAbi<TAbi>> extends { args: infer TArgs }
-			? TArgs extends ReadonlyArray<any>
-				? TArgs
+		...args: Abi extends JsonAbi<TAbi>
+			? readonly unknown[]
+			: EncodeDeployDataParameters<JsonAbi<TAbi>> extends { args: infer TArgs }
+				? TArgs extends ReadonlyArray<any>
+					? TArgs
+					: []
 				: []
-			: []
 	) => EncodeDeployDataParameters<JsonAbi<TAbi>>
 
 	/**

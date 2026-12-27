@@ -16,14 +16,14 @@ either as a human-readable ABI or as a JSON ABI.
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| `TName` *extends* `string` \| `undefined` \| `never` | The name of the contract (optional) |
-| `TAbi` *extends* readonly `string`[] \| `Abi` | The ABI type (either string[] for human readable or Abi for JSON) |
-| `TAddress` *extends* `undefined` \| `Address` \| `never` | The contract address type (optional) |
-| `TBytecode` *extends* `undefined` \| `Hex` \| `never` | The contract creation bytecode type (optional) |
-| `TDeployedBytecode` *extends* `undefined` \| `Hex` \| `never` | The deployed bytecode type (optional) |
-| `TCode` *extends* `undefined` \| `Hex` \| `never` | The runtime bytecode type (optional) |
+| Type Parameter | Default type | Description |
+| ------ | ------ | ------ |
+| <a id="type-parameter-tname"></a> `TName` *extends* `string` \| `undefined` | `string` \| `undefined` | The name of the contract (optional) |
+| <a id="type-parameter-tabi"></a> `TAbi` *extends* readonly `string`[] \| `Abi` | readonly `string`[] \| `Abi` | The ABI type (either string[] for human readable or Abi for JSON) |
+| <a id="type-parameter-taddress"></a> `TAddress` *extends* `undefined` \| `Address` | `undefined` \| `Address` | The contract address type (optional) |
+| <a id="type-parameter-tbytecode"></a> `TBytecode` *extends* `undefined` \| `Hex` | `undefined` \| `Hex` | The contract creation bytecode type (optional) |
+| <a id="type-parameter-tdeployedbytecode"></a> `TDeployedBytecode` *extends* `undefined` \| `Hex` | `undefined` \| `Hex` | The deployed bytecode type (optional) |
+| <a id="type-parameter-tcode"></a> `TCode` *extends* `undefined` \| `Hex` | `undefined` \| `Hex` | The runtime bytecode type (optional) |
 
 ## Union Members
 
