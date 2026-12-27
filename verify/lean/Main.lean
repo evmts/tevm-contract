@@ -9,6 +9,30 @@ def groups (lane : Nat) (xs : List Indexed.Entry) : List (List Nat) :=
     let last ← Indexed.creator lane name xs
     return name :: last :: Indexed.action lane name xs
 
+-- Each emitted row uses the final overload for metadata, but retains all
+-- matching positions in ABI order, followed by every error position.
+theorem groups_sound (lane : Nat) (xs : List Indexed.Entry) (row : List Nat)
+    (h : row ∈ groups lane xs) :
+    ∃ name last, (Indexed.methods lane name xs).getLast? = some last ∧
+      row = name :: last :: (Indexed.methods lane name xs ++ Indexed.errors xs) := by
+  unfold groups at h
+  obtain ⟨name, _, emit⟩ := List.mem_filterMap.mp h
+  cases hc : Indexed.creator lane name xs with
+  | none => simp [hc] at emit
+  | some last =>
+    refine ⟨name, last, hc, ?_⟩
+    simp [hc] at emit
+    exact emit.symm
+
+theorem groups_interleaved_overloads :
+    groups 0 [
+      ⟨0, 9, 5⟩, ⟨1, 7, 0⟩, ⟨2, 8, 5⟩,
+      ⟨3, 7, 1⟩, ⟨4, 7, 2⟩, ⟨5, 6, 5⟩
+    ] = [[7, 3, 1, 3, 0, 2, 5]] := by decide
+
+#print axioms groups_sound
+#print axioms groups_interleaved_overloads
+
 def indexedRow (line : String) : String :=
   let xs := line.toList.zipIdx.map fun (c, i) =>
     let code := c.toNat - 'A'.toNat
