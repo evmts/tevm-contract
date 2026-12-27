@@ -29,7 +29,7 @@ import { createContract } from '@tevm/contract'
 
 const greeter = createContract({
 	name: 'Greeter',
-	humanReadableAbi: ['function greet() view returns (string)'],
+	humanReadableAbi: ['function greet() view returns (string)'] as const,
 	address: '0x0000000000000000000000000000000000000001',
 })
 
