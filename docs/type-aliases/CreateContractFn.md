@@ -6,13 +6,13 @@
 
 # Type Alias: CreateContractFn
 
-> **CreateContractFn** = \<`TName`, `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`, `THumanReadableAbi`\>(`{
+> **CreateContractFn** = \<`TName`, `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`, `_THumanReadableAbi`\>(`{
 	name,
 	humanReadableAbi,
 	bytecode,
 	deployedBytecode,
 	code,
-}`) => [`Contract`](Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress` *extends* `undefined` ? `undefined` : `Address`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
+}`) => [`Contract`](Contract.md)\<`TName`, `TAbi`, `TAddress` *extends* `undefined` ? `undefined` : `Address`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
 
 Defined in: [src/CreateContractFn.ts:59](https://github.com/evmts/tevm-contract/blob/main/src/CreateContractFn.ts#L59)
 
@@ -23,13 +23,13 @@ Creates a tevm Contract instance from a human readable ABI or JSON ABI.
 
 | Type Parameter | Default type | Description |
 | ------ | ------ | ------ |
-| `TName` *extends* `string` | - | The name of the contract |
-| `TAbi` *extends* readonly `string`[] \| `Abi` | - | The ABI type (either string[] for human readable or Abi for JSON) |
-| `TAddress` *extends* `undefined` \| `Address` | `undefined` | The address input type. Bound contracts store a checksummed Address. |
-| `TBytecode` *extends* `undefined` \| `Hex` | `undefined` | The contract bytecode type (optional) |
-| `TDeployedBytecode` *extends* `undefined` \| `Hex` | `undefined` | The deployed bytecode type (optional) |
-| `TCode` *extends* `undefined` \| `Hex` | `undefined` | The runtime bytecode type (optional) |
-| `THumanReadableAbi` *extends* readonly `string`[] | `TAbi` *extends* readonly `string`[] ? `TAbi` : `TAbi` *extends* `Abi` ? `FormatAbi`\<`TAbi`\> : `never` | - |
+| <a id="type-parameter-__typetname"></a> `TName` *extends* `string` | - | The name of the contract |
+| <a id="type-parameter-__typetabi"></a> `TAbi` *extends* readonly `string`[] \| `Abi` | - | The ABI type (either string[] for human readable or Abi for JSON) |
+| <a id="type-parameter-__typetaddress"></a> `TAddress` *extends* `undefined` \| `Address` | `undefined` | The address input type. Bound contracts store a checksummed Address. |
+| <a id="type-parameter-__typetbytecode"></a> `TBytecode` *extends* `undefined` \| `Hex` | `undefined` | The contract bytecode type (optional) |
+| <a id="type-parameter-__typetdeployedbytecode"></a> `TDeployedBytecode` *extends* `undefined` \| `Hex` | `undefined` | The deployed bytecode type (optional) |
+| <a id="type-parameter-__typetcode"></a> `TCode` *extends* `undefined` \| `Hex` | `undefined` | The runtime bytecode type (optional) |
+| <a id="type-parameter-__type_thumanreadableabi"></a> `_THumanReadableAbi` *extends* readonly `string`[] | readonly `string`[] | - |
 
 ## Parameters
 
@@ -39,7 +39,7 @@ Creates a tevm Contract instance from a human readable ABI or JSON ABI.
 
 ## Returns
 
-[`Contract`](Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress` *extends* `undefined` ? `undefined` : `Address`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
+[`Contract`](Contract.md)\<`TName`, `TAbi`, `TAddress` *extends* `undefined` ? `undefined` : `Address`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
 
 ## Examples
 

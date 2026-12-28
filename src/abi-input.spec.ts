@@ -69,8 +69,29 @@ describe('contract definition boundaries', () => {
 			outputs: [{ type: 'address', internalType: 'contract Registry' }],
 			stateMutability: 'view',
 		} as const
-		const contract = createContract({ abi: [item] as const })
-		expect(contract.withCode('0x00').read.owner().abi).toEqual([item])
+		const setter = {
+			type: 'function',
+			name: 'setOwner',
+			inputs: item.outputs,
+			outputs: [],
+			stateMutability: 'nonpayable',
+		} as const
+		const denied = { type: 'error', name: 'Denied', inputs: item.outputs } as const
+		const abi = [item, setter, denied] as const
+		const address = '0x0000000000000000000000000000000000000001'
+		const contract = createContract({ abi, bytecode: '0x60' }).withAddress(address).withCode('0x00')
+		const read = contract.read.owner()
+		const write = contract.write.setOwner(address)
+		expectTypeOf(contract.abi).toEqualTypeOf<typeof abi>()
+		expectTypeOf(contract.deploy().abi).toEqualTypeOf<typeof abi>()
+		expectTypeOf(contract.read.owner.abi[0]).toEqualTypeOf<typeof item>()
+		expectTypeOf(contract.write.setOwner.abi[0]).toEqualTypeOf<typeof setter>()
+		expectTypeOf(read.abi[0]).toEqualTypeOf<typeof item>()
+		expectTypeOf(write.abi[0]).toEqualTypeOf<typeof setter>()
+		expectTypeOf<(typeof write.abi)[number]>().toEqualTypeOf<typeof setter | typeof denied>()
+		expectTypeOf<[bigint]>().not.toExtend<Parameters<typeof contract.write.setOwner>>()
+		expect(read.abi).toEqual([item, denied])
+		expect(write.abi).toEqual([setter, denied])
 		expect(contract.read.owner.humanReadableAbi).toEqual(['function owner() view returns (address)'])
 	})
 

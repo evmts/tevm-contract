@@ -41,7 +41,12 @@ This builds a description of the call. It sends no request and needs no deployed
 contract. To execute it, use an address where the contract is deployed.
 
 `createContract` accepts either a human-readable ABI or a JSON ABI. The returned value exposes typed read, write,
-event, deployment, `withAddress`, and `withCode` action creators.
+event, deployment, `withAddress`, and `withCode` action creators. JSON ABI types preserve compiler annotations such
+as `internalType` on the contract, its actions and its deployment data.
+
+Event creators accept `address`, `args`, `fromBlock`, `toBlock` and `strict`. An address or list of addresses overrides
+the contract binding for one filter. Without an override, an unbound filter omits `address`. The creator ignores
+other options, so pass any client-specific settings to the query itself.
 
 Keep the ABI literal with `as const` to check constructor arguments at compile time. If the ABI comes from an artifact
 typed as `Abi`, `deploy` forwards the supplied arguments without checking their types.
@@ -64,8 +69,9 @@ pnpm test:e2e
 pnpm bench
 ```
 
-Use `pnpm test:unit` for unit tests and `pnpm test:fuzz` for the property tests alone. The fuzz suite defaults to
-320 cases per property and a fixed seed. Reproduce a run with `FUZZ_SEED=518833 FUZZ_RUNS=320 pnpm test:fuzz`.
+Use `pnpm test:unit` for unit tests and `pnpm test:fuzz` for all `*.fuzz.spec.ts` files. The contract suite runs
+320 cases per property by default, and the selection suite runs 160. Each has a fixed seed. Set both suites to
+the same seed and run count with `FUZZ_SEED=518833 FUZZ_RUNS=320 pnpm test:fuzz`.
 
 The end-to-end suite requires a build and executes deployment, reads, writes, logs, and reverts in a local EVM using the
 ESM and CommonJS entry points. Benchmarks report throughput and latency. CI runs the benchmark
@@ -156,9 +162,9 @@ unsigned 32-bit seed and look for the reported case index and input.
 | --- | --- |
 | Lean | Dispatch membership, exclusivity, append order, completeness and a mixed witness |
 | Z3 | 2 satisfiable models with unsatisfiable counterexamples, 5 production pins |
-| Local testing | 80 Vitest tests with 100% statement, branch, function and line coverage, 11 packaged EVM tests and 2 bundle tests |
+| Local testing | 193 Vitest tests with 100% statement, branch, function and line coverage, 17 packaged EVM tests and 2 bundle tests |
 | Differential fuzzing | 7,776 ordered ABI vectors spanning four mutabilities, events and errors, including duplicate and prototype-sensitive names |
-| [Safety audit](SAFETY.md) | 18 reviewed modules, zero drift |
+| [Safety audit](SAFETY.md) | 20 reviewed modules, zero drift |
 | Fresh construction + call | Median 3,130 ns, p95 8,320 ns, p99 14,950 ns, IQR 1,510 ns |
 | Reused contract call | Median 100 ns, p95 240 ns, p99 2,091 ns, IQR 51 ns |
 

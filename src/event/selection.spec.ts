@@ -82,6 +82,24 @@ describe('event filter semantics', () => {
 		expect(action.humanReadableAbi).toEqual(['event Empty()'])
 	})
 
+	it('allows an emitter override for one call and keeps the original binding', () => {
+		const unbound = fixture().events.Tagged
+		const bound = fixture().withAddress(one).events.Tagged
+		const addresses = [one, two] as const
+		const selected = unbound({ address: one })
+		const multiple = bound({ address: addresses, args: { owner: two } })
+		expectTypeOf(selected.address).toEqualTypeOf<typeof one>()
+		expectTypeOf(multiple.address).toEqualTypeOf<typeof addresses>()
+		expect(selected.address).toBe(one)
+		expect(multiple.address).toBe(addresses)
+		expect(bound({ address: two }).address).toBe(two)
+		expect(unbound({ address: addresses }).address).toBe(addresses)
+		expect(bound({ address: undefined }).address).toBe(one)
+		expect(unbound({ address: undefined })).not.toHaveProperty('address')
+		expect(bound().address).toBe(one)
+		expect(unbound()).not.toHaveProperty('address')
+	})
+
 	it('does not derive an event address from indexed address filters', () => {
 		const action = fixture().events.Tagged({ args: { owner: one } })
 		expect(Object.hasOwn(action, 'address')).toBe(false)
@@ -90,6 +108,36 @@ describe('event filter semantics', () => {
 })
 
 describe('event metadata ownership', () => {
+	it('accepts only filter options from objects carrying unrelated metadata', () => {
+		const contract = createContract({ humanReadableAbi: signatures, bytecode: '0x60', deployedBytecode: '0x61' })
+		const options = Object.freeze({
+			...contract.events.Empty(),
+			abi: [],
+			bytecode: '0xff',
+			deployedBytecode: '0xfe',
+			code: '0xfd',
+			event: parseAbi(signatures)[1],
+			strict: false,
+			fromBlock: 0n,
+			toBlock: 'latest',
+			args: { owner: two },
+		} as const)
+		const unbound = contract.events.Tagged
+		const bound = contract.withAddress(one).events.Tagged
+		for (const [filter, expected] of [
+			[unbound(options), unbound()],
+			[bound(options), bound()],
+		] as const) {
+			expect(filter).toStrictEqual({
+				...expected,
+				strict: false,
+				fromBlock: 0n,
+				toBlock: 'latest',
+				args: { owner: two },
+			})
+		}
+	})
+
 	it('does not let changes to creator metadata rewrite generated actions', () => {
 		const { Tagged } = fixture().events
 		Reflect.set(Tagged.abi, 'length', 0)
@@ -120,6 +168,8 @@ describe('event metadata ownership', () => {
 		} as const
 		const abi = [{ type: 'event', name: 'Batch', inputs: [input] }] as const
 		const bound = createContract({ abi }).withAddress(one)
+		expectTypeOf(bound.events.Batch.abi[0]).toEqualTypeOf<(typeof abi)[0]>()
+		expectTypeOf(bound.events.Batch().abi[0].inputs[0]).toEqualTypeOf<typeof input>()
 		expect(bound.events.Batch.abi).toEqual(abi)
 		expect(bound.events.Batch().abi).toEqual(abi)
 	})

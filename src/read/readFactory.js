@@ -10,7 +10,7 @@ import { functionActions } from '../functionActions.js'
  * @param {import('@tevm/utils').Abi} params.errors - The ABI of the contract errors.
  * @param {import('@tevm/utils').Hex | undefined} [params.code] - The runtime bytecode of the contract (optional).
  * @param {import('@tevm/utils').Address | undefined} [params.address] - The address of the deployed contract (optional).
- * @returns {import('./ReadActionCreator.js').ReadActionCreator<any, any, any>} An object containing read action creators for each view and pure function in the ABI.
+ * @returns {ReturnType<typeof functionActions>} An object containing read action creators for each view and pure function in the ABI.
  *
  * @example
  * ```javascript

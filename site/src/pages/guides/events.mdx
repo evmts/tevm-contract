@@ -77,6 +77,7 @@ Dai.events.Transfer({ args: { value: 1n } })
 
 | Parameter | Type | Meaning |
 | --- | --- | --- |
+| `address` | `Address \| readonly Address[]` | Select one or more emitters for this call. |
 | `fromBlock` | `BlockNumber \| BlockTag` | First block to search. |
 | `toBlock` | `BlockNumber \| BlockTag` | Last block to search. |
 | `args` | object | Values for indexed parameters. Omitted keys are wildcards. |
@@ -89,16 +90,22 @@ every occurrence of the event at that address:
 const all = Dai.events.Transfer()
 ```
 
-An unbound contract omits `address` from both the creator and the filter. You can
-supply one address or a list when you run the query. Without an address, the
-query can match any emitter. A bound filter carries its own address, so ordinary
-object spread order applies.
+Pass `address` to select an emitter or a list of emitters for one filter. Later calls
+still use the contract's bound address. An omitted or `undefined` address keeps that
+binding. For an unbound contract, the filter omits `address` by default and can match
+any emitter. You can also supply the address when you run the query.
+
+The creator copies only the options listed above. It always supplies the selected
+event's name, ABI and bytecode metadata. Pass client-specific options to the query.
 
 ```ts
 import { ERC20 } from '@tevm/contract'
 
+const selected = ERC20.events.Transfer({ address: Dai.address, fromBlock: 21_000_000n })
 const filter = ERC20.events.Transfer({ fromBlock: 21_000_000n })
-const transfers = await client.getContractEvents({ address: Dai.address, ...filter })
+const transfers = await client.getContractEvents(selected)
+// Equivalent when using an unbound filter
+const sameTransfers = await client.getContractEvents({ address: Dai.address, ...filter })
 ```
 
 ## Using it as a value

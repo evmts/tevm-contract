@@ -1,4 +1,4 @@
-import type { Abi, Address, FormatAbi, Hex } from '@tevm/utils'
+import type { Abi, Address, Hex } from '@tevm/utils'
 import type { Contract } from './Contract.js'
 import type { CreateContractParams } from './CreateContractParams.js'
 
@@ -58,7 +58,7 @@ import type { CreateContractParams } from './CreateContractParams.js'
  */
 export type CreateContractFn = <
 	TName extends string,
-	TAbi extends readonly string[] | Abi,
+	const TAbi extends readonly string[] | Abi,
 	TAddress extends undefined | Address = undefined,
 	// Bytecode is the contract bytecode with constructor
 	TBytecode extends undefined | Hex = undefined,
@@ -66,11 +66,8 @@ export type CreateContractFn = <
 	TDeployedBytecode extends undefined | Hex = undefined,
 	// Code overrides the runtime for read and write actions without running the constructor
 	TCode extends undefined | Hex = undefined,
-	THumanReadableAbi extends readonly string[] = TAbi extends readonly string[]
-		? TAbi
-		: TAbi extends Abi
-			? FormatAbi<TAbi>
-			: never,
+	// Retain the legacy seventh type argument for callers that supplied it explicitly.
+	_THumanReadableAbi extends readonly string[] = readonly string[],
 >({
 	name,
 	humanReadableAbi,
@@ -79,7 +76,7 @@ export type CreateContractFn = <
 	code,
 }: CreateContractParams<TName, TAbi, TAddress, TBytecode, TDeployedBytecode, TCode>) => Contract<
 	TName,
-	Extract<TAbi[number], { type: 'event'; anonymous: true }> extends never ? THumanReadableAbi : TAbi,
+	TAbi,
 	TAddress extends undefined ? undefined : Address,
 	TBytecode,
 	TDeployedBytecode,

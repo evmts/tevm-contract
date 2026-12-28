@@ -9,8 +9,8 @@ import type {
 	FormatAbi,
 	GetEventArgs,
 	Hex,
-	ParseAbi,
 } from '@tevm/utils'
+import type { JsonAbi } from '../abi.js'
 
 /**
  * Extracts event arguments from an ABI.
@@ -87,17 +87,15 @@ export type EventActionCreator<
 	TDeployedBytecode extends Hex | undefined,
 	TAddress extends Address | undefined,
 	TAddressArgs = TAddress extends undefined ? {} : { address: TAddress },
-	TAbi extends Abi = TSourceAbi extends readonly string[] ? ParseAbi<TSourceAbi> : Extract<TSourceAbi, Abi>,
+	TAbi extends Abi = JsonAbi<TSourceAbi>,
 > = {
 	[TEventName in ExtractAbiEventNames<TAbi>]: (<
 		TStrict extends boolean = false,
 		TFromBlock extends BlockNumber | BlockTag | undefined = undefined,
 		TToBlock extends BlockNumber | BlockTag | undefined = undefined,
+		TEmitter extends Address | readonly Address[] | undefined = undefined,
 	>(
 		params?: Pick<
-			// CreateEventFilterParameters create viem like parameters
-			// we are taking the subset that aren't implied already from Contract.event.eventName specification
-			// such as abi, eventName etc.
 			CreateEventFilterParameters<
 				ExtractAbiEvent<TAbi, TEventName>,
 				TAbi,
@@ -108,25 +106,25 @@ export type EventActionCreator<
 				MaybeExtractEventArgsFromAbi<TAbi, TEventName>
 			>,
 			'fromBlock' | 'toBlock' | 'args' | 'strict'
+		> & { address?: TEmitter },
+	) => Omit<
+		CreateEventFilterParameters<
+			ExtractAbiEvent<TAbi, TEventName>,
+			TAbi,
+			TStrict,
+			TFromBlock,
+			TToBlock,
+			TEventName,
+			MaybeExtractEventArgsFromAbi<TAbi, TEventName>
 		>,
-		// Return the following parameters. It merges the supplied parameters with the event name and abi etc.
-	) => CreateEventFilterParameters<
-		ExtractAbiEvent<TAbi, TEventName>,
-		TAbi,
-		TStrict,
-		TFromBlock,
-		TToBlock,
-		TEventName,
-		MaybeExtractEventArgsFromAbi<TAbi, TEventName>
+		'address'
 	> & {
 		eventName: TEventName
 		humanReadableAbi: FormatAbi<[ExtractAbiEvent<TAbi, TEventName>]>
 		abi: [ExtractAbiEvent<TAbi, TEventName>]
 		bytecode: TBytecode
 		deployedBytecode: TDeployedBytecode
-		// if you use the action creator without supplying arguments it's the same shape but missing args
-		// can be useful for lazily evaluating
-	} & TAddressArgs) & {
+	} & (TEmitter extends undefined ? TAddressArgs : Omit<TAddressArgs, 'address'> & { address: TEmitter })) & {
 		eventName: TEventName
 		humanReadableAbi: FormatAbi<[ExtractAbiEvent<TAbi, TEventName>]>
 		abi: [ExtractAbiEvent<TAbi, TEventName>]

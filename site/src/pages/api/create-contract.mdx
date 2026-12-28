@@ -16,29 +16,28 @@ constructor in the package.
 
 ```ts
 import type { Contract, CreateContractParams } from '@tevm/contract'
-import type { Abi, Address, FormatAbi, Hex } from '@tevm/utils'
+import type { Abi, Address, Hex } from '@tevm/utils'
 
 declare function createContract<
   TName extends string,
-  TAbi extends readonly string[] | Abi,
+  const TAbi extends readonly string[] | Abi,
   TAddress extends undefined | Address = undefined,
   TBytecode extends undefined | Hex = undefined,
   TDeployedBytecode extends undefined | Hex = undefined,
   TCode extends undefined | Hex = undefined,
-  THumanReadableAbi extends readonly string[] = TAbi extends readonly string[]
-    ? TAbi
-    : TAbi extends Abi ? FormatAbi<TAbi> : never,
+  _THumanReadableAbi extends readonly string[] = readonly string[],
 >(
   params: CreateContractParams<TName, TAbi, TAddress, TBytecode, TDeployedBytecode, TCode>,
 ): Contract<
   TName,
-  Extract<TAbi[number], { type: 'event'; anonymous: true }> extends never ? THumanReadableAbi : TAbi,
+  TAbi,
   TAddress extends undefined ? undefined : Address,
   TBytecode, TDeployedBytecode, TCode
 >
 ```
 
-The runtime value is typed as [`CreateContractFn`](#createcontractfn).
+The runtime value is typed as [`CreateContractFn`](#createcontractfn). The seventh type argument is retained
+for compatibility. The supplied ABI determines the contract type.
 
 ## Parameters
 
@@ -47,7 +46,7 @@ See [`CreateContractParams`](/api/create-contract-params) for the full type. In 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `humanReadableAbi` | `readonly string[]` | one of | Mutually exclusive with `abi`. |
-| `abi` | `Abi` | one of | Mutually exclusive with `humanReadableAbi`. Converted with `formatAbi`. |
+| `abi` | `Abi` | one of | Mutually exclusive with `humanReadableAbi`. Retains JSON metadata such as `internalType`. |
 | `name` | `string` | no | Contract name. Purely informational. |
 | `address` | `Address` | no | Checksummed with `getAddress` before being stored. |
 | `bytecode` | `Hex` | no | Creation bytecode. Required by `deploy()`. |

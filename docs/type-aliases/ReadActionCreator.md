@@ -4,11 +4,11 @@
 
 [@tevm/contract](../README.md) / ReadActionCreator
 
-# Type Alias: ReadActionCreator\<THumanReadableAbi, TAddress, TCode, TAddressArgs\>
+# Type Alias: ReadActionCreator\<TSourceAbi, TAddress, TCode, TAddressArgs\>
 
-> **ReadActionCreator**\<`THumanReadableAbi`, `TAddress`, `TCode`, `TAddressArgs`\> = \{ \[TFunctionName in ExtractAbiFunctionNames\<ParseAbi\<THumanReadableAbi\>, "pure" \| "view"\>\]: (args: TArgs) =\> \{ abi: readonly \[ExtractAbiFunction\<ParseAbi\<THumanReadableAbi\>, TFunctionName, "pure" \| "view"\>, ...(...)\[\]\]; functionName: TFunctionName; humanReadableAbi: FormatAbi\<\[ExtractAbiFunction\<ParseAbi\<THumanReadableAbi\>, TFunctionName, "pure" \| "view"\>\]\> \} & (TCode extends undefined ? \{\} : \{ code: TCode \}) & (TArgs\["length"\] extends 0 ? \{\} : \{ args: TArgs \}) & TAddressArgs & \{ abi: readonly \[ExtractAbiFunction\<ParseAbi\<THumanReadableAbi\>, TFunctionName, "pure" \| "view"\>\]; functionName: TFunctionName; humanReadableAbi: FormatAbi\<\[ExtractAbiFunction\<ParseAbi\<THumanReadableAbi\>, TFunctionName, "pure" \| "view"\>\]\> \} & (TCode extends undefined ? \{\} : \{ code: TCode \}) & TAddressArgs \}
+> **ReadActionCreator**\<`TSourceAbi`, `TAddress`, `TCode`, `TAddressArgs`\> = `FunctionActionCreator`\<`JsonAbi`\<`TSourceAbi`\>, `"pure"` \| `"view"`, `TCode`, `TAddressArgs`\>
 
-Defined in: [src/read/ReadActionCreator.ts:40](https://github.com/evmts/tevm-contract/blob/main/src/read/ReadActionCreator.ts#L40)
+Defined in: [src/read/ReadActionCreator.ts:34](https://github.com/evmts/tevm-contract/blob/main/src/read/ReadActionCreator.ts#L34)
 
 A mapping of view and pure contract methods to action creators.
 This type provides a way to create type-safe read actions for contract methods.
@@ -17,10 +17,10 @@ This type provides a way to create type-safe read actions for contract methods.
 
 | Type Parameter | Default type | Description |
 | ------ | ------ | ------ |
-| `THumanReadableAbi` *extends* readonly `string`[] | - | The human-readable ABI of the contract. |
-| `TAddress` *extends* `Address` \| `undefined` | - | The address of the contract (optional). |
-| `TCode` *extends* `Hex` \| `undefined` | - | The runtime bytecode of the contract (optional). |
-| `TAddressArgs` | `TAddress` *extends* `undefined` ? `object` : `object` | Additional arguments for the address (derived from TAddress). |
+| <a id="type-parameter-tsourceabi"></a> `TSourceAbi` *extends* `Abi` \| readonly `string`[] | - | The JSON or human-readable ABI of the contract. |
+| <a id="type-parameter-taddress"></a> `TAddress` *extends* `Address` \| `undefined` | - | The address of the contract (optional). |
+| <a id="type-parameter-tcode"></a> `TCode` *extends* `Hex` \| `undefined` | - | The runtime bytecode of the contract (optional). |
+| <a id="type-parameter-taddressargs"></a> `TAddressArgs` | `TAddress` *extends* `undefined` ? `object` : `object` | Additional arguments for the address (derived from TAddress). |
 
 ## Example
 

@@ -83,7 +83,7 @@ It skips constructor initialization. Use `deploy(...)` to build a deployment act
 
 ### `read`
 
-[`ReadActionCreator<HumanReadableAbi<TAbi>, TAddress, TCode>`](/api/action-creators#readactioncreator) —
+[`ReadActionCreator<TAbi, TAddress, TCode>`](/api/action-creators#readactioncreator) —
 one action creator per `view`/`pure` function.
 
 ```ts
@@ -92,7 +92,7 @@ const balanceAction = MyContract.read.balanceOf('0xd8dA6BF26964aF9D7eEd9e03E5341
 
 ### `write`
 
-[`WriteActionCreator<HumanReadableAbi<TAbi>, TAddress, TCode>`](/api/action-creators#writeactioncreator) —
+[`WriteActionCreator<TAbi, TAddress, TCode>`](/api/action-creators#writeactioncreator) —
 one action creator per `payable`/`nonpayable` function.
 
 ```ts

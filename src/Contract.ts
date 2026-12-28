@@ -1,10 +1,8 @@
-import type { Abi, Address, EncodeDeployDataParameters, FormatAbi, Hex, ParseAbi } from '@tevm/utils'
+import type { Abi, Address, EncodeDeployDataParameters, Hex } from '@tevm/utils'
+import type { HumanReadableAbi, JsonAbi } from './abi.js'
 import type { EventActionCreator } from './event/EventActionCreator.js'
 import type { ReadActionCreator } from './read/ReadActionCreator.js'
 import type { WriteActionCreator } from './write/WriteActionCreator.js'
-
-type HumanReadableAbi<TAbi extends Abi | readonly string[]> = TAbi extends readonly string[] ? TAbi : FormatAbi<TAbi>
-type JsonAbi<TAbi extends Abi | readonly string[]> = TAbi extends readonly string[] ? ParseAbi<TAbi> : TAbi
 
 /**
  * Represents a specific contract with its ABI and optional bytecode.
@@ -158,7 +156,7 @@ export type Contract<
 	 * )
 	 * ```
 	 */
-	read: ReadActionCreator<HumanReadableAbi<TAbi>, TAddress, TCode>
+	read: ReadActionCreator<TAbi, TAddress, TCode>
 
 	/**
 	 * Action creators for contract payable and nonpayable functions.
@@ -173,7 +171,7 @@ export type Contract<
 	 * )
 	 * ```
 	 */
-	write: WriteActionCreator<HumanReadableAbi<TAbi>, TAddress, TCode>
+	write: WriteActionCreator<TAbi, TAddress, TCode>
 
 	/**
 	 * Builds the parameters needed to deploy the contract. Returns `{ abi, bytecode }`, plus
