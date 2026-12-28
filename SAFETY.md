@@ -15,7 +15,9 @@ src/CreateContractFn.ts [ARG] ea31ddc1434f079e71411299aa6263e4577decfb3ccdd5c44c
 
 src/CreateContractParams.ts [ARG] e515de1a62e79cd7608def6fd4f3b6fe7edb9579f4b7b4ed7b2b6bcc00f2a729 Type declarations or exports delegate runtime construction to audited factories.
 
-src/FunctionActionCreator.ts [ARG] 2c6bc8dc58c8cac58a811f2c3d9da02b1d04cd9f6917a9fbace1b3d24cfabf99 Function types select matching source ABI entries and errors by name and mutability.
+src/CanonicalSignature.ts [ARG] 760978f261995d146bada088a27de854afea9de5794403df92a2544b0c5b25c6 Types expand ABI parameters to canonical names and keep the items whose name has several signatures.
+
+src/FunctionActionCreator.ts [ARG] 2b1c502f669ebe7f36e7b0cdebd22bc6927bddabb8e7c13dd7a7d1a52e3b645f Function types select matching source ABI entries and errors by name and mutability.
 
 src/abi.ts [ARG] ac919108337ffcb0f4421af199dd09be0433a668c6687972ebc57b1d30178d34 Type helpers parse text once and retain original JSON declarations.
 
@@ -33,13 +35,15 @@ src/contract-lib/index.ts [ARG] a8bd052f11799744b42df51026209f50f61a4c8ebbc4ff28
 
 src/createContract.js [TEST] e820db85225cdc80414e02dd62787092aac47cd5bf68fdd4b04dead7015d2902 createContract.spec.ts covers parsing and binding. Builds allocate filtered lists and fresh closures. Address validation delegates to getAddress. Deployment requires bytecode. 
 
-src/event/EventActionCreator.ts [ARG] ce4b14c203bf121a53c902398d70d025198be1946590de99c319b0d86592788f Type declarations or exports delegate runtime construction to audited factories.
+src/event/EventActionCreator.ts [ARG] a9e150ca7f6db310c3009231a969569d97ad9ebabffa85775979e5a1f3789e9a Type declarations or exports delegate runtime construction to audited factories.
 
-src/event/eventFactory.js [FUZZ] 05c75e0fba7c7d2de77ba3476f84601f51b77adf962ff528f147f15a6b145e64 verify/oracle.ts checks event presence, ABI and bound or omitted addresses. selection.spec.ts checks per-call overrides and metadata isolation. Calls copy outer arrays.
+src/event/eventFactory.js [FUZZ] e298a7f260262a5130f7df3c1d2ca55be627c89357948f63c30742fd3846adaf verify/oracle.ts checks event presence, ABI and bound or omitted addresses. selection.spec.ts checks per-call overrides and metadata isolation. Calls copy outer arrays.
 
-src/functionActions.js [FUZZ] dcc97bb01567e459ae9c79cbc83b6ef09b39c70fa3f02abf40da60bf5c0de384 verify/oracle.ts checks Map insertion order, last metadata and fresh action arrays. Object.fromEntries creates own keys. Formatting delegates to formatAbi. 
+src/functionActions.js [FUZZ] 29c065d3fcbb08f71c139d5c53fee9d608b42d62c29afe3e84b17c7f0d37d771 verify/oracle.ts checks Map insertion order, last metadata and fresh action arrays. Object.fromEntries creates own keys. Formatting delegates to formatAbi. 
 
 src/index.ts [ARG] 3441ec96fc537b0f89dca70c4d001bd931689bbdaf47842cacd86d5dee37b6aa Type declarations or exports delegate runtime construction to audited factories. 
+
+src/overloads.js [FUZZ] 702bfaea9aa2a0dc3c4399568c331589102bd9651feb9acb6bc88fc968e194fb contract.fuzz.spec.ts checks each signature key against hashed selectors and topics. Solidity names have no parentheses, so a signature never replaces a name. Keys are own and not enumerable.
 
 src/read/ReadActionCreator.ts [ARG] 5492845f673c8d4d0671350c8dd4cbdf7bf3be9fbd8a32e4a020be00800f73ba Type declarations or exports delegate runtime construction to audited factories.
 

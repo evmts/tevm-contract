@@ -148,7 +148,8 @@ it('types route membership and rejects argument lists that belong to another ove
 			'event Picked(address indexed who)',
 		] as const,
 	})
-	expectTypeOf<keyof typeof contract.read>().toEqualTypeOf<'pick'>()
+	expectTypeOf<keyof typeof contract.read>().toEqualTypeOf<'pick' | 'pick(address)' | 'pick(bool,string)'>()
+	expect(Object.keys(contract.read)).toEqual(['pick'])
 	expectTypeOf<keyof typeof contract.write>().toEqualTypeOf<'pick' | 'put'>()
 	expectTypeOf<keyof typeof contract.events>().toEqualTypeOf<'Picked'>()
 	expect(contract.read.pick(true, 'yes')).toMatchObject({ functionName: 'pick', args: [true, 'yes'] })

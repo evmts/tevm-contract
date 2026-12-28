@@ -6,9 +6,9 @@
 
 # Type Alias: EventActionCreator\<TSourceAbi, TBytecode, TDeployedBytecode, TAddress, TAddressArgs, TAbi\>
 
-> **EventActionCreator**\<`TSourceAbi`, `TBytecode`, `TDeployedBytecode`, `TAddress`, `TAddressArgs`, `TAbi`\> = \{ \[TEventName in ExtractAbiEventNames\<TAbi\>\]: (params?: Pick\<CreateEventFilterParameters\<ExtractAbiEvent\<TAbi, TEventName\>, TAbi, TStrict, TFromBlock, TToBlock, TEventName, MaybeExtractEventArgsFromAbi\<TAbi, TEventName\>\>, "fromBlock" \| "toBlock" \| "args" \| "strict"\> & \{ address?: TEmitter \}) =\> Omit\<CreateEventFilterParameters\<ExtractAbiEvent\<TAbi, TEventName\>, TAbi, TStrict, TFromBlock, TToBlock, TEventName, MaybeExtractEventArgsFromAbi\<TAbi, TEventName\>\>, "address"\> & \{ abi: \[ExtractAbiEvent\<TAbi, TEventName\>\]; bytecode: TBytecode; deployedBytecode: TDeployedBytecode; eventName: TEventName; humanReadableAbi: FormatAbi\<\[ExtractAbiEvent\<TAbi, TEventName\>\]\> \} & (TEmitter extends undefined ? TAddressArgs : Omit\<TAddressArgs, "address"\> & \{ address: TEmitter \}) & \{ abi: \[ExtractAbiEvent\<TAbi, TEventName\>\]; bytecode: TBytecode; deployedBytecode: TDeployedBytecode; eventName: TEventName; humanReadableAbi: FormatAbi\<\[ExtractAbiEvent\<TAbi, TEventName\>\]\> \} & TAddressArgs \}
+> **EventActionCreator**\<`TSourceAbi`, `TBytecode`, `TDeployedBytecode`, `TAddress`, `TAddressArgs`, `TAbi`\> = `{ [TEventName in ExtractAbiEventNames<TAbi>]: EventCreator<TAbi, TEventName, TBytecode, TDeployedBytecode, TAddressArgs> }` & `{ [TOverload in OverloadedItem<ExtractAbiEvent<TAbi, ExtractAbiEventNames<TAbi>>> as CanonicalSignature<TOverload>]: EventCreator<readonly [TOverload], TOverload["name"], TBytecode, TDeployedBytecode, TAddressArgs> }`
 
-Defined in: [src/event/EventActionCreator.ts:84](https://github.com/evmts/tevm-contract/blob/main/src/event/EventActionCreator.ts#L84)
+Defined in: [src/event/EventActionCreator.ts:142](https://github.com/evmts/tevm-contract/blob/main/src/event/EventActionCreator.ts#L142)
 
 A mapping of event names to action creators for events. Can be used to create event filters in a typesafe way.
 

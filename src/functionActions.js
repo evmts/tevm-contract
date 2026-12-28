@@ -1,7 +1,9 @@
 import { formatAbi } from '@tevm/utils'
+import { addOverloads } from './overloads.js'
 
 /**
  * Groups eligible overloads once and retains the last declaration as creator metadata.
+ * Overloaded names also get one creator per canonical signature.
  * @param {{
  *   methods: import('@tevm/utils').Abi
  *   errors: import('@tevm/utils').Abi
@@ -43,34 +45,43 @@ export const functionActions = ({ methods, errors, address, code }, mutabilities
 
 	const addressFields = address === undefined ? {} : { address, to: address }
 	const codeFields = code === undefined ? {} : { code }
-	return Object.fromEntries(
-		Array.from(groups, ([functionName, { method, overloads }]) => {
-			const humanReadableAbi = formatAbi([method])
-			const actionAbi = [...overloads, ...errors]
 
-			/** @param {...unknown} args */
-			const creator = (...args) => ({
-				abi: [...actionAbi],
+	/**
+	 * @param {import('@tevm/utils').AbiFunction} method
+	 * @param {import('@tevm/utils').AbiFunction[]} overloads
+	 */
+	const createAction = (method, overloads) => {
+		const functionName = method.name
+		const humanReadableAbi = formatAbi([method])
+		const actionAbi = [...overloads, ...errors]
+
+		/** @param {...unknown} args */
+		const creator = (...args) => ({
+			abi: [...actionAbi],
+			humanReadableAbi: [...humanReadableAbi],
+			functionName,
+			...codeFields,
+			...addressFields,
+			...(args.length > 0 ? { args } : {}),
+		})
+
+		return Object.assign(
+			creator,
+			{
+				functionName,
+				abi: /** @type {[import('@tevm/utils').AbiFunction]} */ ([method]),
 				humanReadableAbi: [...humanReadableAbi],
-				functionName,
-				...codeFields,
-				...addressFields,
-				...(args.length > 0 ? { args } : {}),
-			})
+				code,
+			},
+			addressFields,
+		)
+	}
 
-			return [
-				functionName,
-				Object.assign(
-					creator,
-					{
-						functionName,
-						abi: /** @type {[import('@tevm/utils').AbiFunction]} */ ([method]),
-						humanReadableAbi: [...humanReadableAbi],
-						code,
-					},
-					addressFields,
-				),
-			]
-		}),
+	return addOverloads(
+		Object.fromEntries(
+			Array.from(groups, ([functionName, { method, overloads }]) => [functionName, createAction(method, overloads)]),
+		),
+		Array.from(groups.values()).flatMap(({ overloads }) => overloads),
+		(method) => createAction(method, [method]),
 	)
 }
