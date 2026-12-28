@@ -9,6 +9,12 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const root = 'site/dist/public'
 const limits = { rawBytes: 16_093_184, gzipBytes: 4_103_168, parseCpuMs: 627 }
 
+/** @typedef {{ path: string, ext: string, bytes: Buffer, gzip: number }} Asset */
+
+/**
+ * @param {string} dir
+ * @param {Asset[]} assets
+ */
 function collect(dir, assets) {
 	for (const item of readdirSync(dir, { withFileTypes: true })) {
 		const path = join(dir, item.name)
@@ -21,6 +27,7 @@ function collect(dir, assets) {
 	}
 }
 
+/** @type {Asset[]} */
 const assets = []
 collect(root, assets)
 assets.sort((a, b) => a.path.localeCompare(b.path))
@@ -30,10 +37,11 @@ const sources = assets
 if (!sources.some(({ text }) => text.trim())) throw new Error(`No JavaScript in ${root}`)
 
 // Unique source strings prevent V8 from reusing compilation results between rounds.
+/** @param {number} round */
 function measure(round) {
-	const inputs = sources.map(({ text }) => `${text}\n// benchmark round ${round}\n`)
+	const inputs = sources.map(({ path, text }) => ({ path, text: `${text}\n// benchmark round ${round}\n` }))
 	const start = process.cpuUsage()
-	const modules = inputs.map((text, i) => new SourceTextModule(text, { identifier: sources[i].path }))
+	const modules = inputs.map(({ path, text }) => new SourceTextModule(text, { identifier: path }))
 	const { user, system } = process.cpuUsage(start)
 	if (!modules.every((m) => m.status === 'unlinked')) throw new Error('Unexpected module state')
 	return (user + system) / 1000
@@ -44,7 +52,7 @@ const samples = Array.from({ length: 5 }, (_, i) => measure(i + 1))
 const totals = {
 	rawBytes: assets.reduce((sum, asset) => sum + asset.bytes.length, 0),
 	gzipBytes: assets.reduce((sum, asset) => sum + asset.gzip, 0),
-	parseCpuMs: [...samples].sort((a, b) => a - b)[2],
+	parseCpuMs: [...samples].sort((a, b) => a - b)[2] ?? Number.POSITIVE_INFINITY,
 }
 const largest = assets
 	.sort((a, b) => b.gzip - a.gzip)
@@ -62,7 +70,7 @@ console.log(
 		largest,
 	}),
 )
-for (const key of Object.keys(limits)) {
+for (const key of /** @type {(keyof typeof limits)[]} */ (Object.keys(limits))) {
 	if (totals[key] > limits[key]) {
 		console.error(
 			`${key} exceeds the frontend budget by ${totals[key] - limits[key]} (${totals[key]} > ${limits[key]})`,
