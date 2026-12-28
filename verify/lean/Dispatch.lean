@@ -38,6 +38,20 @@ theorem unsupportedLane (lane : Nat) (xs : List Nat) (h : 2 ≤ lane) :
 
 #print axioms unsupportedLane
 
+theorem selectLengthPartition (xs : List Nat) :
+    (select 0 xs).length + (select 1 xs).length =
+      (xs.filter (fun x => x < 4)).length := by
+  induction xs with
+  | nil => rfl
+  | cons x rest ih =>
+    simp only [select, List.filter_cons, Bool.and_eq_true, beq_iff_eq,
+      decide_eq_true_eq] at ih ⊢
+    repeat' split
+    all_goals try simp only [List.length_cons]
+    all_goals omega
+
+#print axioms selectLengthPartition
+
 -- The outer option records whether an address key exists. An own key with
 -- undefined value (some none) would clear a caller's existing selection.
 def eventAddress (binding : Option Nat) : Option (Option (List Nat)) :=
