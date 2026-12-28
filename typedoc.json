@@ -9,9 +9,9 @@
 	"intentionallyNotExported": [
 		"CanonicalSignature",
 		"EventCreator",
+		"FunctionActionCreator",
 		"HumanReadableAbi",
 		"JsonAbi",
-		"OverloadedFunctionCreators",
 		"OverloadedItem"
 	],
 	"sourceLinkTemplate": "https://github.com/evmts/tevm-contract/blob/main/src/{path}#L{line}",

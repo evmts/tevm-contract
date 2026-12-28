@@ -29,7 +29,7 @@ const action = Dai.read.balanceOf('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045')
 console.log(action.functionName) // 'balanceOf'
 console.log(action.args)         // ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045']
 console.log(action.address)      // '0x6B175474E89094C44Da98b954EedeAC495271d0F'
-console.log(action.to)           // same value — for viem compatibility
+console.log(action.to)           // Tevm and ethers use this field
 console.log(action.humanReadableAbi)
 // ['function balanceOf(address owner) view returns (uint256)']
 ```
@@ -201,7 +201,7 @@ The same action object works with viem's `readContract` — see
 
 ## Reading without a deployment
 
-`withCode` attaches runtime bytecode to the contract, and every action creator then carries a
+`withCode` attaches runtime bytecode to the contract, and each read and write action carries a
 `code` field. An executor that supports it can run the function against that code without a
 deployed account.
 

@@ -1,4 +1,4 @@
-import { type Abi, encodeEventTopics, encodeFunctionData, keccak256, parseAbi, toBytes } from 'viem'
+import { type Abi, type Address, encodeEventTopics, encodeFunctionData, keccak256, parseAbi, toBytes } from 'viem'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { createContract } from './createContract.js'
 
@@ -119,7 +119,7 @@ describe('overloads by canonical signature', () => {
 	})
 
 	it('uses the 256-bit names for the uint and int aliases of a JSON ABI', () => {
-		const alias = (type: 'uint' | 'int[]') =>
+		const alias = <const TType extends string>(type: TType) =>
 			({ type: 'function', name: 'f', stateMutability: 'pure', inputs: [{ type }], outputs: [] }) as const
 		const contract = createContract({ abi: [alias('uint'), alias('int[]')] as const })
 		expect(contract.read['f(uint256)'](1n).args).toEqual([1n])
@@ -132,7 +132,7 @@ describe('overloads by canonical signature', () => {
 		const action = Vault.read['quote(int256)'](1n)
 		expectTypeOf(action.functionName).toEqualTypeOf<'quote'>()
 		expectTypeOf(action.abi[0].outputs[0].type).toEqualTypeOf<'int256'>()
-		expectTypeOf(action.to).toEqualTypeOf<typeof address>()
+		expectTypeOf(action.to).toEqualTypeOf<Address>()
 
 		// @ts-expect-error — the selected overload takes a number, not a string
 		Vault.read['quote(int256)']('1')

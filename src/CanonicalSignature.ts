@@ -1,5 +1,3 @@
-import type { AbiFunction, AbiParametersToPrimitiveTypes, FormatAbi, Hex } from '@tevm/utils'
-
 type Parameter = { readonly type: string; readonly components?: readonly Parameter[] }
 type Item = { readonly name: string; readonly inputs: readonly Parameter[] }
 
@@ -45,39 +43,3 @@ export type OverloadedItem<TItem extends Item, TSignatures = SignaturesByName<TI
 		? never
 		: TItem
 	: never
-
-/**
- * Action creators for overloaded functions, keyed by canonical signature such as `quote(uint256)`.
- * Empty when no name is overloaded.
- *
- * @template TFunction - A union of the ABI functions to consider.
- * @template TError - A union of the ABI errors attached to each action.
- * @template TCode - The runtime bytecode of the contract (optional).
- * @template TAddressArgs - The address fields attached to each action.
- */
-export type OverloadedFunctionCreators<
-	TFunction extends AbiFunction,
-	TError,
-	TCode extends Hex | undefined,
-	TAddressArgs,
-> = {
-	[TOverload in OverloadedItem<TFunction> as CanonicalSignature<TOverload>]: (<
-		TArgs extends AbiParametersToPrimitiveTypes<TOverload['inputs']> & any[] = AbiParametersToPrimitiveTypes<
-			TOverload['inputs']
-		> &
-			any[],
-	>(
-		...args: TArgs
-	) => {
-		functionName: TOverload['name']
-		humanReadableAbi: FormatAbi<[TOverload]>
-		abi: readonly [TOverload, ...TError[]]
-	} & (TCode extends undefined ? {} : { code: TCode }) &
-		(TArgs['length'] extends 0 ? {} : { args: TArgs }) &
-		TAddressArgs) & {
-		functionName: TOverload['name']
-		humanReadableAbi: FormatAbi<[TOverload]>
-		abi: readonly [TOverload]
-	} & (TCode extends undefined ? {} : { code: TCode }) &
-		TAddressArgs
-}

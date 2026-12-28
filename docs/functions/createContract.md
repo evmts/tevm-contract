@@ -6,7 +6,7 @@
 
 # Function: createContract()
 
-> **createContract**\<`TName`, `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`, `THumanReadableAbi`\>(`__namedParameters`): [`Contract`](../type-aliases/Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
+> **createContract**\<`TName`, `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`, `_THumanReadableAbi`\>(`__namedParameters`): [`Contract`](../type-aliases/Contract.md)\<`TName`, `TAbi`, `TAddress` *extends* `undefined` ? `undefined` : `` `0x${string}` ``, `TBytecode`, `TDeployedBytecode`, `TCode`\>
 
 Defined in: [src/createContract.js:73](https://github.com/evmts/tevm-contract/blob/main/src/createContract.js#L73)
 
@@ -18,13 +18,13 @@ allowing for type-safe and easy-to-use contract interfaces.
 
 | Type Parameter | Default type |
 | ------ | ------ |
-| `TName` *extends* `string` | - |
-| `TAbi` *extends* `Abi` \| readonly `string`[] | - |
-| `TAddress` *extends* `` `0x${string}` `` \| `undefined` | `undefined` |
-| `TBytecode` *extends* `` `0x${string}` `` \| `undefined` | `undefined` |
-| `TDeployedBytecode` *extends* `` `0x${string}` `` \| `undefined` | `undefined` |
-| `TCode` *extends* `` `0x${string}` `` \| `undefined` | `undefined` |
-| `THumanReadableAbi` *extends* readonly `string`[] | `TAbi` *extends* readonly `string`[] ? `TAbi` : `TAbi` *extends* `Abi` ? `FormatAbi`\<`TAbi`\> : `never` |
+| <a id="type-parameter-tname"></a> `TName` *extends* `string` | - |
+| <a id="type-parameter-tabi"></a> `TAbi` *extends* `Abi` \| readonly `string`[] | - |
+| <a id="type-parameter-taddress"></a> `TAddress` *extends* `` `0x${string}` `` \| `undefined` | `undefined` |
+| <a id="type-parameter-tbytecode"></a> `TBytecode` *extends* `` `0x${string}` `` \| `undefined` | `undefined` |
+| <a id="type-parameter-tdeployedbytecode"></a> `TDeployedBytecode` *extends* `` `0x${string}` `` \| `undefined` | `undefined` |
+| <a id="type-parameter-tcode"></a> `TCode` *extends* `` `0x${string}` `` \| `undefined` | `undefined` |
+| <a id="type-parameter-_thumanreadableabi"></a> `_THumanReadableAbi` *extends* readonly `string`[] | readonly `string`[] |
 
 ## Parameters
 
@@ -34,7 +34,7 @@ allowing for type-safe and easy-to-use contract interfaces.
 
 ## Returns
 
-[`Contract`](../type-aliases/Contract.md)\<`TName`, `Extract`\<`TAbi`\[`number`\], \{ `anonymous`: `true`; `type`: `"event"`; \}\> *extends* `never` ? `THumanReadableAbi` : `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`\>
+[`Contract`](../type-aliases/Contract.md)\<`TName`, `TAbi`, `TAddress` *extends* `undefined` ? `undefined` : `` `0x${string}` ``, `TBytecode`, `TDeployedBytecode`, `TCode`\>
 
 ## Throws
 

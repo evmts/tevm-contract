@@ -1,6 +1,7 @@
-import { formatAbi, type Hex, parseAbi } from '@tevm/utils'
+import { type Abi, type Address, formatAbi, type Hex, parseAbi } from '@tevm/utils'
 import { assertType, describe, expect, expectTypeOf, it } from 'vitest'
 import type { Contract } from './Contract.js'
+import type { CreateContractParams } from './CreateContractParams.js'
 import { createContract } from './createContract.js'
 import { dummyAbi } from './test/fixtures.js'
 
@@ -10,8 +11,78 @@ describe(createContract.name, () => {
 		name: 'DummyContract',
 	})
 
+	it('types normalized addresses consistently across both binding paths and action kinds', () => {
+		const input = '0x6b175474e89094c44da98b954eedeac495271d0f'
+		const checksum = '0x6B175474E89094C44Da98b954EedeAC495271d0F'
+		const options = {
+			name: 'Counter',
+			humanReadableAbi: [
+				'function get() view returns (uint256)',
+				'function set(uint256 value)',
+				'event ValueSet(uint256 value)',
+			],
+		} as const
+		const unbound = createContract(options)
+		const initial = createContract({ ...options, address: input })
+		const rebound = unbound.withCode('0x00').withAddress(input)
+		expectTypeOf(unbound.address).toEqualTypeOf<undefined>()
+		expectTypeOf(unbound.read.get()).not.toHaveProperty('to')
+		expectTypeOf(initial.address).toEqualTypeOf<Address>()
+		expectTypeOf(initial.read.get().to).toEqualTypeOf<Address>()
+		expectTypeOf(initial.write.set(1n).address).toEqualTypeOf<Address>()
+		expectTypeOf(initial.events.ValueSet.address).toEqualTypeOf<Address>()
+		expectTypeOf(rebound.address).toEqualTypeOf<Address>()
+		expectTypeOf(rebound.read.get.address).toEqualTypeOf<Address>()
+		expectTypeOf(rebound.write.set(1n).to).toEqualTypeOf<Address>()
+		expectTypeOf(rebound.events.ValueSet({}).address).not.toExtend<typeof input>()
+		expectTypeOf(initial.withCode('0x00').address).toEqualTypeOf<Address>()
+		for (const bound of [initial, rebound]) {
+			expect(bound.address).toBe(checksum)
+			expect(bound.read.get().to).toBe(checksum)
+			expect(bound.write.set(1n).address).toBe(checksum)
+			expect(bound.events.ValueSet({}).address).toBe(checksum)
+		}
+	})
+
 	it('should have correct name', () => {
 		expect(contract.name).toBe('DummyContract')
+	})
+
+	it('accepts constructor arguments when the ABI is only known at runtime', () => {
+		const abi: Abi = parseAbi(['constructor(uint256 value)'])
+		const runtime = createContract({ abi, bytecode: '0x6001' })
+		expect(runtime.deploy(42n)).toEqual({ args: [42n], bytecode: '0x6001', abi })
+		expect(runtime.deploy()).toEqual({ bytecode: '0x6001', abi })
+		const exact = createContract({ humanReadableAbi: ['constructor(uint256 value)'] as const })
+		expectTypeOf(exact.deploy).parameters.toEqualTypeOf<[bigint]>()
+		const noConstructor = createContract({ humanReadableAbi: ['function get() view'] as const })
+		expectTypeOf(noConstructor.deploy).parameters.toEqualTypeOf<[]>()
+	})
+
+	it('types CreateContractParams without explicit type arguments', () => {
+		const human: CreateContractParams = {
+			name: 'ERC20',
+			humanReadableAbi: [
+				'function balanceOf(address owner) view returns (uint256)',
+				'function transfer(address to, uint256 amount) returns (bool)',
+			],
+			address: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
+		}
+		const json: CreateContractParams = {
+			name: 'ERC20',
+			abi: [
+				{
+					inputs: [{ name: 'owner', type: 'address' }],
+					name: 'balanceOf',
+					outputs: [{ type: 'uint256' }],
+					stateMutability: 'view',
+					type: 'function',
+				},
+			],
+			address: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
+		}
+		expect(human.humanReadableAbi).toHaveLength(2)
+		expect(json.abi).toHaveLength(1)
 	})
 
 	it('should set deployedBytecode correctly', () => {

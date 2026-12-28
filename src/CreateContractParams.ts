@@ -1,4 +1,5 @@
-import type { Abi, Address, FormatAbi, Hex, ParseAbi } from '@tevm/utils'
+import type { Abi, Address, Hex } from '@tevm/utils'
+import type { HumanReadableAbi, JsonAbi } from './abi.js'
 import type { Contract } from './Contract.js'
 
 /**
@@ -55,18 +56,18 @@ import type { Contract } from './Contract.js'
  * @throws {InvalidAddressError} The `createContract` implementation throws if `address` is invalid.
  */
 export type CreateContractParams<
-	TName extends string | undefined | never,
-	TAbi extends readonly string[] | Abi,
-	TAddress extends undefined | Address | never,
-	TBytecode extends undefined | Hex | never,
-	TDeployedBytecode extends undefined | Hex | never,
-	TCode extends undefined | Hex | never,
+	TName extends string | undefined = string | undefined,
+	TAbi extends readonly string[] | Abi = readonly string[] | Abi,
+	TAddress extends undefined | Address = undefined | Address,
+	TBytecode extends undefined | Hex = undefined | Hex,
+	TDeployedBytecode extends undefined | Hex = undefined | Hex,
+	TCode extends undefined | Hex = undefined | Hex,
 > =
 	| {
 			/** Optional name of the contract */
 			name?: TName
 			/** Human-readable ABI of the contract */
-			humanReadableAbi: TAbi extends readonly string[] ? TAbi : FormatAbi<TAbi>
+			humanReadableAbi: HumanReadableAbi<TAbi>
 			abi?: never
 			/** Optional address of the deployed contract */
 			address?: TAddress
@@ -82,7 +83,7 @@ export type CreateContractParams<
 			name?: TName
 			humanReadableAbi?: never
 			/** JSON ABI of the contract */
-			abi: TAbi extends readonly string[] ? ParseAbi<TAbi> : TAbi extends Abi ? TAbi : never
+			abi: JsonAbi<TAbi>
 			/** Optional address of the deployed contract */
 			address?: TAddress
 			/** Optional creation bytecode of the contract */

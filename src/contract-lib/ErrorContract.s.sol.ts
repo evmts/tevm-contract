@@ -72,7 +72,7 @@ const _ErrorContract = {
  *
  * @see [prebuilt contracts](https://contract.tevm.sh/guides/prebuilt-contracts) for more documentation
  */
-export const ErrorContract = createContract(_ErrorContract)
+export const ErrorContract = /* @__PURE__ */ createContract(_ErrorContract)
 export const artifacts = {
 	ErrorContract: {
 		contractName: 'ErrorContract',

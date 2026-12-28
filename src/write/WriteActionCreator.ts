@@ -1,13 +1,6 @@
-import type {
-	AbiParametersToPrimitiveTypes,
-	Address,
-	ExtractAbiFunction,
-	ExtractAbiFunctionNames,
-	FormatAbi,
-	Hex,
-	ParseAbi,
-} from '@tevm/utils'
-import type { OverloadedFunctionCreators } from '../OverloadCreators.js'
+import type { Abi, Address, Hex } from '@tevm/utils'
+import type { JsonAbi } from '../abi.js'
+import type { FunctionActionCreator } from '../FunctionActionCreator.js'
 
 /**
  * Utility type to get the value type of an object.
@@ -19,7 +12,7 @@ export type ValueOf<T> = T[keyof T]
  * A mapping of payable and nonpayable contract methods to action creators.
  * This type provides a way to create type-safe write actions for contract methods.
  *
- * @template THumanReadableAbi - The human-readable ABI of the contract.
+ * @template TSourceAbi - The JSON or human-readable ABI of the contract.
  * @template TAddress - The address of the contract (optional).
  * @template TCode - The runtime bytecode of the contract (optional).
  * @template TAddressArgs - Additional arguments for the address (derived from TAddress).
@@ -40,59 +33,9 @@ export type ValueOf<T> = T[keyof T]
  * ```
  */
 export type WriteActionCreator<
-	THumanReadableAbi extends readonly string[],
+	TSourceAbi extends Abi | readonly string[],
 	TAddress extends Address | undefined,
 	TCode extends Hex | undefined,
-	// We have address and to so we support both tevm and viem with natively
+	// We have address and to so we support both tevm and viem natively
 	TAddressArgs = TAddress extends undefined ? {} : { address: TAddress; to: TAddress },
-> = {
-	// For each payable and nonpayable function in the abi, create an action creator
-	[TFunctionName in ExtractAbiFunctionNames<ParseAbi<THumanReadableAbi>, 'payable' | 'nonpayable'>]: (<
-		// Extract the names of the functions
-		// Use generic args to maintain typesafety. This is adapted from viem
-		TArgs extends AbiParametersToPrimitiveTypes<
-			ExtractAbiFunction<ParseAbi<THumanReadableAbi>, TFunctionName, 'payable' | 'nonpayable'>['inputs']
-		> &
-			any[] = AbiParametersToPrimitiveTypes<
-			ExtractAbiFunction<ParseAbi<THumanReadableAbi>, TFunctionName, 'payable' | 'nonpayable'>['inputs']
-		> &
-			any[],
-	>(
-		// Take the same args as the function
-		...args: TArgs
-	) => {
-		functionName: TFunctionName
-		humanReadableAbi: FormatAbi<
-			[ExtractAbiFunction<ParseAbi<THumanReadableAbi>, TFunctionName, 'payable' | 'nonpayable'>]
-		>
-		abi: readonly [
-			ExtractAbiFunction<ParseAbi<THumanReadableAbi>, TFunctionName, 'payable' | 'nonpayable'>,
-			...(
-				| ExtractAbiFunction<ParseAbi<THumanReadableAbi>, TFunctionName, 'payable' | 'nonpayable'>
-				| Extract<ParseAbi<THumanReadableAbi>[number], { type: 'error' }>
-			)[],
-		]
-	} & (TCode extends undefined ? {} : { code: TCode }) &
-		(TArgs['length'] extends 0
-			? {}
-			: {
-					args: TArgs
-				}) &
-		TAddressArgs) & {
-		functionName: TFunctionName
-		humanReadableAbi: FormatAbi<
-			[ExtractAbiFunction<ParseAbi<THumanReadableAbi>, TFunctionName, 'payable' | 'nonpayable'>]
-		>
-		abi: readonly [ExtractAbiFunction<ParseAbi<THumanReadableAbi>, TFunctionName, 'payable' | 'nonpayable'>]
-	} & (TCode extends undefined ? {} : { code: TCode }) &
-		TAddressArgs
-} & OverloadedFunctionCreators<
-	ExtractAbiFunction<
-		ParseAbi<THumanReadableAbi>,
-		ExtractAbiFunctionNames<ParseAbi<THumanReadableAbi>, 'payable' | 'nonpayable'>,
-		'payable' | 'nonpayable'
-	>,
-	Extract<ParseAbi<THumanReadableAbi>[number], { type: 'error' }>,
-	TCode,
-	TAddressArgs
->
+> = FunctionActionCreator<JsonAbi<TSourceAbi>, 'payable' | 'nonpayable', TCode, TAddressArgs>

@@ -8,7 +8,7 @@
 
 > **ValueOf**\<`T`\> = `T`\[keyof `T`\]
 
-Defined in: [src/event/EventActionCreator.ts:52](https://github.com/evmts/tevm-contract/blob/main/src/event/EventActionCreator.ts#L52)
+Defined in: [src/event/EventActionCreator.ts:53](https://github.com/evmts/tevm-contract/blob/main/src/event/EventActionCreator.ts#L53)
 
 Utility type to get the value type of an object.
 
@@ -16,7 +16,7 @@ Utility type to get the value type of an object.
 
 | Type Parameter | Description |
 | ------ | ------ |
-| `T` | The object type. |
+| <a id="type-parameter-t"></a> `T` | The object type. |
 
 ## Example
 

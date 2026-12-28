@@ -19,7 +19,7 @@ export default defineConfig({
 	accentColor: '#0085FF',
 	colorScheme: 'light dark',
 	editLink: {
-		link: (filePath) => `https://github.com/evmts/tevm-contract/blob/main/site/${filePath}`,
+		link: (filePath) => `https://github.com/evmts/tevm-contract/blob/main/site/src/pages/${filePath}`,
 		text: 'Edit on GitHub',
 	},
 	socials: [
@@ -27,7 +27,11 @@ export default defineConfig({
 		{ icon: 'telegram', link: 'https://t.me/+ANThR9bHDLAwMjUx' },
 	],
 	topNav: [
-		{ text: 'Guides', link: '/getting-started', match: '/getting-started' },
+		{
+			text: 'Guides',
+			link: '/getting-started',
+			match: (path) => /^\/(getting-started|guides)(\/|$)/.test(path ?? ''),
+		},
 		{ text: 'API', link: '/api/create-contract', match: '/api' },
 		{
 			text: 'Ecosystem',

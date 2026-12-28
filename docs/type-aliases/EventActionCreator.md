@@ -6,9 +6,9 @@
 
 # Type Alias: EventActionCreator\<TSourceAbi, TBytecode, TDeployedBytecode, TAddress, TAddressArgs, TAbi\>
 
-> **EventActionCreator**\<`TSourceAbi`, `TBytecode`, `TDeployedBytecode`, `TAddress`, `TAddressArgs`, `TAbi`\> = \{ \[TEventName in ExtractAbiEventNames\<TAbi\>\]: (params?: Pick\<CreateEventFilterParameters\<ExtractAbiEvent\<TAbi, TEventName\>, TAbi, TStrict, TFromBlock, TToBlock, TEventName, MaybeExtractEventArgsFromAbi\<TAbi, TEventName\>\>, "fromBlock" \| "toBlock" \| "args" \| "strict"\>) =\> CreateEventFilterParameters\<ExtractAbiEvent\<TAbi, TEventName\>, TAbi, TStrict, TFromBlock, TToBlock, TEventName, MaybeExtractEventArgsFromAbi\<TAbi, TEventName\>\> & \{ abi: \[ExtractAbiEvent\<TAbi, TEventName\>\]; bytecode: TBytecode; deployedBytecode: TDeployedBytecode; eventName: TEventName; humanReadableAbi: FormatAbi\<\[ExtractAbiEvent\<TAbi, TEventName\>\]\> \} & TAddressArgs & \{ abi: \[ExtractAbiEvent\<TAbi, TEventName\>\]; bytecode: TBytecode; deployedBytecode: TDeployedBytecode; eventName: TEventName; humanReadableAbi: FormatAbi\<\[ExtractAbiEvent\<TAbi, TEventName\>\]\> \} & TAddressArgs \}
+> **EventActionCreator**\<`TSourceAbi`, `TBytecode`, `TDeployedBytecode`, `TAddress`, `TAddressArgs`, `TAbi`\> = `{ [TEventName in ExtractAbiEventNames<TAbi>]: EventCreator<TAbi, TEventName, TBytecode, TDeployedBytecode, TAddressArgs> }` & `{ [TOverload in OverloadedItem<ExtractAbiEvent<TAbi, ExtractAbiEventNames<TAbi>>> as CanonicalSignature<TOverload>]: EventCreator<readonly [TOverload], TOverload["name"], TBytecode, TDeployedBytecode, TAddressArgs> }`
 
-Defined in: [src/event/EventActionCreator.ts:84](https://github.com/evmts/tevm-contract/blob/main/src/event/EventActionCreator.ts#L84)
+Defined in: [src/event/EventActionCreator.ts:142](https://github.com/evmts/tevm-contract/blob/main/src/event/EventActionCreator.ts#L142)
 
 A mapping of event names to action creators for events. Can be used to create event filters in a typesafe way.
 
@@ -16,12 +16,12 @@ A mapping of event names to action creators for events. Can be used to create ev
 
 | Type Parameter | Default type | Description |
 | ------ | ------ | ------ |
-| `TSourceAbi` *extends* `Abi` \| readonly `string`[] | - | The JSON or human-readable ABI of the contract. |
-| `TBytecode` *extends* `Hex` \| `undefined` | - | The bytecode of the contract. |
-| `TDeployedBytecode` *extends* `Hex` \| `undefined` | - | The deployed bytecode of the contract. |
-| `TAddress` *extends* `Address` \| `undefined` | - | The address of the contract. |
-| `TAddressArgs` | `TAddress` *extends* `undefined` ? `object` : `object` | Additional arguments for the address. |
-| `TAbi` *extends* `Abi` | `TSourceAbi` *extends* readonly `string`[] ? `ParseAbi`\<`TSourceAbi`\> : `Extract`\<`TSourceAbi`, `Abi`\> | The JSON ABI used to construct event filters. |
+| <a id="type-parameter-tsourceabi"></a> `TSourceAbi` *extends* `Abi` \| readonly `string`[] | - | The JSON or human-readable ABI of the contract. |
+| <a id="type-parameter-tbytecode"></a> `TBytecode` *extends* `Hex` \| `undefined` | - | The bytecode of the contract. |
+| <a id="type-parameter-tdeployedbytecode"></a> `TDeployedBytecode` *extends* `Hex` \| `undefined` | - | The deployed bytecode of the contract. |
+| <a id="type-parameter-taddress"></a> `TAddress` *extends* `Address` \| `undefined` | - | The address of the contract. |
+| <a id="type-parameter-taddressargs"></a> `TAddressArgs` | `TAddress` *extends* `undefined` ? `object` : `object` | Additional arguments for the address. |
+| <a id="type-parameter-tabi"></a> `TAbi` *extends* `Abi` | `JsonAbi`\<`TSourceAbi`\> | The JSON ABI used to construct event filters. |
 
 ## Example
 

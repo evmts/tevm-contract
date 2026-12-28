@@ -32,4 +32,4 @@ const _SimpleContract = {
  *
  * @see [prebuilt contracts](https://contract.tevm.sh/guides/prebuilt-contracts)
  */
-export const SimpleContract = createContract(_SimpleContract)
+export const SimpleContract = /* @__PURE__ */ createContract(_SimpleContract)
