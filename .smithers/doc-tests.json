@@ -1,12 +1,12 @@
 {
-  "README.md": [
-    "src/abi-input.spec.ts",
-    "src/binding.spec.ts",
-    "src/createContract.spec.ts",
-    "src/event/eventFactory.spec.ts",
-    "src/event/selection.spec.ts",
-    "src/read/readFactory.spec.ts",
-    "src/routing.spec.ts",
-    "src/write/writeFactory.spec.ts"
-  ]
+	"README.md": [
+		"src/abi-input.spec.ts",
+		"src/binding.spec.ts",
+		"src/createContract.spec.ts",
+		"src/event/eventFactory.spec.ts",
+		"src/event/selection.spec.ts",
+		"src/read/readFactory.spec.ts",
+		"src/routing.spec.ts",
+		"src/write/writeFactory.spec.ts"
+	]
 }
