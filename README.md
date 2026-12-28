@@ -165,3 +165,15 @@ unsigned 32-bit seed and look for the reported case index and input.
 The Node 24.23.0 sample alternated fresh and reused contracts after warmup.
 Each timed call was checked against the same expected action outside the timer.
 Fresh construction includes ABI parsing in a running process. Timing varies by host.
+
+## Tested behavior
+
+Event filters follow the ABI’s indexed parameter order. For `Tagged(address indexed owner, string note, uint256 indexed id)`, passing `{ id: 2n, owner }` puts the owner topic first and the ID second. The [event filter tests](src/event/selection.spec.ts) check the encoded topics, including wildcard positions.
+
+Run the linked tests from the repository root after installing dependencies.
+
+```sh
+./node_modules/.bin/vitest run --maxWorkers=1 src/abi-input.spec.ts src/binding.spec.ts src/createContract.spec.ts src/event/eventFactory.spec.ts src/event/selection.spec.ts src/read/readFactory.spec.ts src/routing.spec.ts src/write/writeFactory.spec.ts
+```
+
+If you change a linked test, update this page in the same change. [How Smithers checks the links](https://github.com/smithersai/action/blob/2c1ef951d3fdb397325333f7c3a26429e5a315af/docs/impact.md)
