@@ -41,19 +41,27 @@ the node nor the bundler depends on the other.
 
 ### The node consumes contracts
 
+This example uses `@tevm/contract` and the [Tevm 2.0 memory client](https://github.com/evmts/tevm/tree/main/packages/memory-client) from the Tevm workspace. The 1.x npm package can have different dependencies.
+
 `client.tevmContract(action)` accepts an object of the exact shape a `read`/`write` action
 creator returns. That is not a coincidence — the node's parameter types are structurally
 defined against the types in this package.
 
 ```ts
-import { ERC20 } from '@tevm/contract'
-import { createMemoryClient } from 'tevm'
+import { SimpleContract } from '@tevm/contract'
+import { createMemoryClient } from '@tevm/memory-client'
 
 const client = createMemoryClient()
-const Dai = ERC20.withAddress('0x6B175474E89094C44Da98b954EedeAC495271d0F')
+await client.tevmReady()
+const { createdAddress } = await client.tevmDeploy({
+  ...SimpleContract.deploy(42n),
+  addToBlockchain: true,
+})
+if (!createdAddress) throw new Error('Deployment failed')
 
-const { data } = await client.tevmContract(Dai.read.balanceOf('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'))
-console.log(data)
+const Counter = SimpleContract.withAddress(createdAddress)
+const { data } = await client.tevmContract(Counter.read.get())
+console.log(data) // 42n
 ```
 
 ### The bundler produces contracts

@@ -23,7 +23,7 @@ import type {
 
 ```ts
 type ReadActionCreator<
-  THumanReadableAbi extends readonly string[],
+  TSourceAbi extends Abi | readonly string[],
   TAddress extends Address | undefined,
   TCode extends Hex | undefined,
   TAddressArgs = TAddress extends undefined ? {} : { address: TAddress; to: TAddress },
@@ -73,7 +73,7 @@ Full guide: [Reading state](/guides/reading).
 
 ```ts
 type WriteActionCreator<
-  THumanReadableAbi extends readonly string[],
+  TSourceAbi extends Abi | readonly string[],
   TAddress extends Address | undefined,
   TCode extends Hex | undefined,
   TAddressArgs = TAddress extends undefined ? {} : { address: TAddress; to: TAddress },
@@ -114,12 +114,14 @@ Maps every event name in the ABI to a filter creator.
 
 | Parameter | Type | Meaning |
 | --- | --- | --- |
+| `address` | `Address \| readonly Address[]` | Select one or more emitters for this filter, overriding the binding. |
 | `fromBlock` | `BlockNumber \| BlockTag` | First block to search. |
 | `toBlock` | `BlockNumber \| BlockTag` | Last block to search. |
 | `args` | indexed event args | Values for indexed parameters; omitted keys are wildcards. |
 | `strict` | `boolean` | Drop logs whose data does not match the ABI exactly. |
 
-**Returns** `{ eventName, abi, humanReadableAbi, bytecode, deployedBytecode, address, ...params }`.
+The filter contains `eventName`, `abi`, `humanReadableAbi`, `bytecode`, `deployedBytecode` and the supplied filter
+parameters. It omits `address` when neither the contract nor the caller supplies one. Other options are ignored.
 
 ```ts
 import { createContract } from '@tevm/contract'

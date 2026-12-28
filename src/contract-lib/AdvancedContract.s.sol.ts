@@ -69,7 +69,7 @@ const _AdvancedContract = {
  *
  * @see [prebuilt contracts](https://contract.tevm.sh/guides/prebuilt-contracts) for more documentation
  */
-export const AdvancedContract = createContract(_AdvancedContract)
+export const AdvancedContract = /* @__PURE__ */ createContract(_AdvancedContract)
 export const artifacts = {
 	AdvancedContract: {
 		contractName: 'AdvancedContract',
@@ -597,4 +597,4 @@ const _MathHelper = {
  *
  * @see [contract docs](https://contract.tevm.sh/guides/prebuilt-contracts) for more documentation
  */
-export const MathHelper = createContract(_MathHelper)
+export const MathHelper = /* @__PURE__ */ createContract(_MathHelper)

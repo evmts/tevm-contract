@@ -1,10 +1,8 @@
-import type { Abi, Address, EncodeDeployDataParameters, FormatAbi, Hex, ParseAbi } from '@tevm/utils'
+import type { Abi, Address, EncodeDeployDataParameters, Hex } from '@tevm/utils'
+import type { HumanReadableAbi, JsonAbi } from './abi.js'
 import type { EventActionCreator } from './event/EventActionCreator.js'
 import type { ReadActionCreator } from './read/ReadActionCreator.js'
 import type { WriteActionCreator } from './write/WriteActionCreator.js'
-
-type HumanReadableAbi<TAbi extends Abi | readonly string[]> = TAbi extends readonly string[] ? TAbi : FormatAbi<TAbi>
-type JsonAbi<TAbi extends Abi | readonly string[]> = TAbi extends readonly string[] ? ParseAbi<TAbi> : TAbi
 
 /**
  * Represents a specific contract with its ABI and optional bytecode.
@@ -48,7 +46,7 @@ type JsonAbi<TAbi extends Abi | readonly string[]> = TAbi extends readonly strin
  * )
  *
  * // Create event filter
- * const logs = await client.getLogs(
+ * const logs = await client.getContractEvents(
  *   MyContract.events.Transfer({ fromBlock: 'latest' })
  * )
  * ```
@@ -102,7 +100,7 @@ export type Contract<
 	abi: JsonAbi<TAbi>
 
 	/**
-	 * The runtime bytecode of the contract, encoded with constructor arguments.
+	 * Optional runtime bytecode override for read and write actions. It does not run the constructor.
 	 */
 	code: TCode
 
@@ -158,7 +156,7 @@ export type Contract<
 	 * )
 	 * ```
 	 */
-	read: ReadActionCreator<HumanReadableAbi<TAbi>, TAddress, TCode>
+	read: ReadActionCreator<TAbi, TAddress, TCode>
 
 	/**
 	 * Action creators for contract payable and nonpayable functions.
@@ -173,12 +171,13 @@ export type Contract<
 	 * )
 	 * ```
 	 */
-	write: WriteActionCreator<HumanReadableAbi<TAbi>, TAddress, TCode>
+	write: WriteActionCreator<TAbi, TAddress, TCode>
 
 	/**
 	 * Builds the parameters needed to deploy the contract. Returns `{ abi, bytecode }`, plus
 	 * `args` when the constructor takes arguments. Constructor argument types are inferred from
 	 * the `constructor` entry in the ABI.
+	 * When the ABI is only known as `Abi`, arguments are accepted without type checking.
 	 *
 	 * Requires the contract to have been created with `bytecode`.
 	 *
@@ -206,11 +205,13 @@ export type Contract<
 	 * ```
 	 */
 	deploy: (
-		...args: EncodeDeployDataParameters<JsonAbi<TAbi>> extends { args: infer TArgs }
-			? TArgs extends ReadonlyArray<any>
-				? TArgs
+		...args: Abi extends JsonAbi<TAbi>
+			? readonly unknown[]
+			: EncodeDeployDataParameters<JsonAbi<TAbi>> extends { args: infer TArgs }
+				? TArgs extends ReadonlyArray<any>
+					? TArgs
+					: []
 				: []
-			: []
 	) => EncodeDeployDataParameters<JsonAbi<TAbi>>
 
 	/**
@@ -218,7 +219,7 @@ export type Contract<
 	 * and event filter actions include `address`. The method returns a new contract.
 	 *
 	 * The address is checksummed with `getAddress` before being stored, so `contract.address` is
-	 * always EIP-55 regardless of the casing passed in.
+	 * typed as Address because checksumming can change the input casing.
 	 *
 	 * @param {Address} address - The address the contract is deployed at
 	 * @returns {Contract} A new contract instance bound to the address
@@ -235,20 +236,21 @@ export type Contract<
 	 */
 	withAddress: <TNewAddress extends Address>(
 		address: TNewAddress,
-	) => Contract<TName, TAbi, TNewAddress, TBytecode, TDeployedBytecode, TCode>
+	) => Contract<TName, TAbi, Address, TBytecode, TDeployedBytecode, TCode>
 
 	/**
-	 * Updates the bytecode of the contract.
-	 * Returns a new contract instance with the updated code.
-	 * @param {Hex} encodedBytecode - The encoded bytecode of the contract
+	 * Attach a runtime override to the new contract's read and write actions.
+	 * Use deploy(...) to initialize storage through the constructor. Passing encoded
+	 * deployment input here would execute creation code as a function call.
+	 * @param {Hex} encodedBytecode - Runtime bytecode to execute for the call
 	 * @returns {Contract} A new contract instance with updated code
 	 * @example
 	 * ```typescript
 	 * import { SimpleContract } from '@tevm/contract'
 	 *
-	 * const local = SimpleContract.withCode('0x6000')
+	 * const local = SimpleContract.withCode(SimpleContract.deployedBytecode)
 	 * const action = local.read.get()
-	 * console.log(action.code) // '0x6000'
+	 * console.log(action.code === SimpleContract.deployedBytecode) // true
 	 * ```
 	 */
 	withCode: (encodedBytecode: Hex) => Contract<TName, TAbi, TAddress, TBytecode, TDeployedBytecode, Hex>

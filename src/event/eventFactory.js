@@ -50,20 +50,25 @@ export const eventsFactory = ({ events, bytecode, deployedBytecode, address }) =
 			/**
 			 * Creates an event filter for a specific event.
 			 * @param {object} [params] - The parameters for creating the event filter.
+			 * @param {import('@tevm/utils').Address | readonly import('@tevm/utils').Address[]} [params.address] - Override the emitter for this call.
 			 * @param {import('@tevm/utils').BlockNumber | import('@tevm/utils').BlockTag} [params.fromBlock] - The starting block for the filter.
 			 * @param {import('@tevm/utils').BlockNumber | import('@tevm/utils').BlockTag} [params.toBlock] - The ending block for the filter.
 			 * @param {object} [params.args] - The indexed arguments to filter by.
 			 * @param {boolean} [params.strict] - Whether to use strict matching for arguments.
 			 */
-			const creator = (params) => {
+			const creator = (params = {}) => {
+				const emitter = Object.hasOwn(params, 'address') ? (params.address ?? address) : address
 				return {
 					eventName,
 					abi: abi.slice(),
 					humanReadableAbi: [...humanReadableAbi],
 					bytecode,
 					deployedBytecode,
-					address,
-					...params,
+					...(emitter === undefined ? {} : { address: emitter }),
+					...(Object.hasOwn(params, 'fromBlock') ? { fromBlock: params.fromBlock } : {}),
+					...(Object.hasOwn(params, 'toBlock') ? { toBlock: params.toBlock } : {}),
+					...(Object.hasOwn(params, 'strict') ? { strict: params.strict } : {}),
+					...(Object.hasOwn(params, 'args') ? { args: params.args } : {}),
 				}
 			}
 			creator.abi = abi.slice()
@@ -71,7 +76,7 @@ export const eventsFactory = ({ events, bytecode, deployedBytecode, address }) =
 			creator.humanReadableAbi = [...humanReadableAbi]
 			creator.bytecode = bytecode
 			creator.deployedBytecode = deployedBytecode
-			creator.address = address
+			if (address !== undefined) creator.address = address
 			return [eventName, creator]
 		}),
 	)

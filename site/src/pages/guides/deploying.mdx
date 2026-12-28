@@ -113,7 +113,7 @@ They are not interchangeable.
 | --- | --- | --- | --- |
 | `bytecode` | Creation code: the constructor plus the runtime code it returns. | `solc` `evm.bytecode.object` | `deploy()` |
 | `deployedBytecode` | Runtime code as compiled, with no constructor arguments applied. | `solc` `evm.deployedBytecode.object` | Seeding state directly (e.g. `tevmSetAccount`) |
-| `code` | Runtime code for *this instance*, i.e. creation code already encoded with constructor arguments. | `withCode(...)`, or the bundler | Attached to every action as `code` |
+| `code` | Runtime override for a call. | `withCode(...)` or the `code` option | Read and write actions |
 
 The distinction matters when you want a contract to execute without ever being deployed:
 
@@ -123,13 +123,14 @@ import { SimpleContract } from '@tevm/contract'
 // A contract instance whose actions carry runtime code inline.
 const local = SimpleContract.withCode(SimpleContract.deployedBytecode)
 
-console.log(local.read.get().code)   // '0x6080...'
+console.log(local.read.get().code === SimpleContract.deployedBytecode) // true
 console.log(SimpleContract.read.get().code) // undefined — the original is unchanged
 ```
 
-An executor that supports the `code` field runs the function against that bytecode directly, so
-no deployment transaction and no address are required. This is how the Tevm node handles
-"call this function against this bytecode" without polluting state.
+Tevm runs the runtime directly. On fresh storage, `get()` returns `0n`. Deploying with
+`SimpleContract.deploy(42n)` initializes storage so the same read at the deployed address
+returns `42n`. Use `encodeDeployData(...)` for the deployment transaction only. Passing that
+input to `withCode(...)` would execute the creation code during the call.
 
 ## Deploying with state injection instead
 

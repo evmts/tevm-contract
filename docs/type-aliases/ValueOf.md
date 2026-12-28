@@ -16,7 +16,7 @@ Utility type to get the value type of an object.
 
 | Type Parameter | Description |
 | ------ | ------ |
-| `T` | The object type. |
+| <a id="type-parameter-t"></a> `T` | The object type. |
 
 ## Example
 

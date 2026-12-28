@@ -7,7 +7,8 @@ description: Install @tevm/contract and build your first type-safe contract.
 
 ## Install
 
-`@tevm/contract` is published to npm as [`@tevm/contract`](https://www.npmjs.com/package/@tevm/contract).
+Run the install command in your project root. If you're starting in an empty
+directory with npm, run `npm init -y` first.
 
 :::code-group
 
@@ -110,11 +111,36 @@ console.log(deployed.read.get())
 
 ## Executing an action
 
-`@tevm/contract` builds actions; something else runs them. A complete round-trip using
-`SimpleContract` — one of the [prebuilt contracts](/guides/prebuilt-contracts) this package
-ships with real, compiled bytecode — and a Tevm in-memory node:
+The examples above only build actions. To execute them locally, install the Tevm
+memory client separately. This example uses npm and Node.js 24.24 or 26.15.1.
 
-```ts
+Merge these overrides into the root `package.json` of the project where you
+installed `@tevm/contract`. Keep your existing dependencies. The two EthereumJS
+packages need compatible exports, and the actions package must match this Tevm release.
+
+```json
+{
+  "overrides": {
+    "@ethereumjs/vm": "10.1.2",
+    "@ethereumjs/evm": "10.1.2",
+    "@tevm/actions": "1.0.0-next.149"
+  }
+}
+```
+
+Install the client and its viem peer together. Later viem releases removed chain
+definitions used by this client.
+
+```bash
+npm install --save-exact tevm@1.0.0-next.149 viem@2.46.0
+```
+
+Save the following as `counter.mjs` and run `node counter.mjs`. It deploys
+[`SimpleContract`](/guides/prebuilt-contracts) from its bundled bytecode, reads
+the initial value, then writes and reads back the new value. Expect `42n` followed
+by `100n`.
+
+```js [counter.mjs]
 import { SimpleContract } from '@tevm/contract'
 import { createMemoryClient, PREFUNDED_ACCOUNTS } from 'tevm'
 
@@ -148,9 +174,9 @@ const { data: updated } = await client.tevmContract(Counter.read.get())
 console.log(updated) // 100n
 ```
 
-The important thing here is the division of labour: `Counter.read.get()` and
-`Counter.write.set(100n)` are plain objects built with no client at all, and `client.tevmContract`
-is the thing that knows how to execute them. The same objects work with viem — see
+The client mines a block after deployment and after the write so the next read
+sees the updated state. `Counter.read.get()` and `Counter.write.set(100n)` still
+return plain objects. The same objects work with viem — see
 [Using with viem and ethers](/guides/interop).
 
 ## Where to go next

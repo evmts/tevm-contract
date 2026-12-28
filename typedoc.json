@@ -6,7 +6,7 @@
 	"readme": "none",
 	"disableGit": true,
 	"basePath": ".",
-	"intentionallyNotExported": ["HumanReadableAbi", "JsonAbi"],
+	"intentionallyNotExported": ["HumanReadableAbi", "JsonAbi", "FunctionActionCreator"],
 	"sourceLinkTemplate": "https://github.com/evmts/tevm-contract/blob/main/src/{path}#L{line}",
 	"parametersFormat": "table",
 	"propertiesFormat": "table"

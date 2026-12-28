@@ -1,8 +1,10 @@
-import { defineConfig } from 'vitest/config'
+import { defaultExclude, defineConfig } from 'vitest/config'
 
 export default defineConfig({
 	test: {
 		include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+		// The TEVM integration fixture contains benchmarks for a separate workspace.
+		benchmark: { exclude: [...defaultExclude, 'tmp/tevm/**'] },
 		environment: 'node',
 		coverage: {
 			exclude: ['src/**/*.spec.ts', 'src/test/**'],

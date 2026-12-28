@@ -57,4 +57,4 @@ const _OzERC721 = {
  * @see [OpenZeppelin ERC721](https://docs.openzeppelin.com/contracts/4.x/erc721)
  * @see [prebuilt contracts](https://contract.tevm.sh/guides/prebuilt-contracts)
  */
-export const ERC721 = createContract(_OzERC721)
+export const ERC721 = /* @__PURE__ */ createContract(_OzERC721)

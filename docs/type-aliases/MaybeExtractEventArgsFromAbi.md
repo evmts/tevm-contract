@@ -16,8 +16,8 @@ Extracts event arguments from an ABI.
 
 | Type Parameter | Description |
 | ------ | ------ |
-| `TAbi` *extends* `Abi` \| readonly `unknown`[] \| `undefined` | The ABI type, can be an Abi, readonly unknown[], or undefined. |
-| `TEventName` *extends* `string` \| `undefined` | The name of the event, can be a string or undefined. |
+| <a id="type-parameter-tabi"></a> `TAbi` *extends* `Abi` \| readonly `unknown`[] \| `undefined` | The ABI type, can be an Abi, readonly unknown[], or undefined. |
+| <a id="type-parameter-teventname"></a> `TEventName` *extends* `string` \| `undefined` | The name of the event, can be a string or undefined. |
 
 ## Example
 

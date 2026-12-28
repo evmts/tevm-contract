@@ -5,8 +5,10 @@ description: Building type-safe event filters with contract.events.
 
 # Events and filters
 
-Every `event` in the ABI becomes an action creator on `contract.events`. Calling one returns an
-event-filter object suitable for `eth_getLogs`-style APIs.
+Every `event` in the ABI becomes an action creator on `contract.events`. Calling one returns a
+filter for `client.getContractEvents`. This method reads `abi`, `eventName` and indexed
+`args` to build the topic list and decode matching logs. The lower-level viem
+`getLogs` method expects an `event` or `events` field instead.
 
 ## The basics
 
@@ -75,6 +77,7 @@ Dai.events.Transfer({ args: { value: 1n } })
 
 | Parameter | Type | Meaning |
 | --- | --- | --- |
+| `address` | `Address \| readonly Address[]` | Select one or more emitters for this call. |
 | `fromBlock` | `BlockNumber \| BlockTag` | First block to search. |
 | `toBlock` | `BlockNumber \| BlockTag` | Last block to search. |
 | `args` | object | Values for indexed parameters. Omitted keys are wildcards. |
@@ -85,6 +88,24 @@ every occurrence of the event at that address:
 
 ```ts
 const all = Dai.events.Transfer()
+```
+
+Pass `address` to select an emitter or a list of emitters for one filter. Later calls
+still use the contract's bound address. An omitted or `undefined` address keeps that
+binding. For an unbound contract, the filter omits `address` by default and can match
+any emitter. You can also supply the address when you run the query.
+
+The creator copies only the options listed above. It always supplies the selected
+event's name, ABI and bytecode metadata. Pass client-specific options to the query.
+
+```ts
+import { ERC20 } from '@tevm/contract'
+
+const selected = ERC20.events.Transfer({ address: Dai.address, fromBlock: 21_000_000n })
+const filter = ERC20.events.Transfer({ fromBlock: 21_000_000n })
+const transfers = await client.getContractEvents(selected)
+// Equivalent when using an unbound filter
+const sameTransfers = await client.getContractEvents({ address: Dai.address, ...filter })
 ```
 
 ## Using it as a value
@@ -105,29 +126,18 @@ log back:
 
 ```ts
 import { SimpleContract } from '@tevm/contract'
-import { createMemoryClient, PREFUNDED_ACCOUNTS } from 'tevm'
+import { createMemoryClient } from 'tevm'
 
 const client = createMemoryClient()
 await client.tevmReady()
 
-const deployResult = await client.tevmDeploy({
-  from: PREFUNDED_ACCOUNTS[0].address,
-  ...SimpleContract.deploy(0n),
-  addToMempool: true,
-})
-await client.tevmMine({ blockCount: 1 })
-
+const deployResult = await client.tevmDeploy(SimpleContract.deploy(0n))
 if (!deployResult.createdAddress) throw new Error('deployment failed')
 const Counter = SimpleContract.withAddress(deployResult.createdAddress)
 
-await client.tevmContract({
-  ...Counter.write.set(42n),
-  from: PREFUNDED_ACCOUNTS[0].address,
-  addToMempool: true,
-})
-await client.tevmMine({ blockCount: 1 })
+await client.tevmContract({ ...Counter.write.set(42n), addToBlockchain: true })
 
-const logs = await client.getLogs(
+const logs = await client.getContractEvents(
   Counter.events.ValueSet({ fromBlock: 0n, toBlock: 'latest' }),
 )
 
@@ -152,9 +162,8 @@ console.log(Object.keys(C.events)) // []
 
 ## Bytecode on filters
 
-Event filters also carry `bytecode` and `deployedBytecode` when the contract has them. This
-lets an executor resolve logs for a contract that has not been deployed to a persistent
-address — the same trick `withCode` enables for reads.
+Event filters carry `bytecode` and `deployedBytecode` when available. These fields
+are metadata. Supply `address` to restrict the query to a particular emitter.
 
 ## Anonymous events
 

@@ -6,9 +6,9 @@
 
 # Type Alias: CreateContractParams\<TName, TAbi, TAddress, TBytecode, TDeployedBytecode, TCode\>
 
-> **CreateContractParams**\<`TName`, `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`\> = \{ `abi?`: `never`; `address?`: `TAddress`; `bytecode?`: `TBytecode`; `code?`: `TCode`; `deployedBytecode?`: `TDeployedBytecode`; `humanReadableAbi`: `TAbi` *extends* readonly `string`[] ? `TAbi` : `FormatAbi`\<`TAbi`\>; `name?`: `TName`; \} \| \{ `abi`: `TAbi` *extends* readonly `string`[] ? `ParseAbi`\<`TAbi`\> : `TAbi` *extends* `Abi` ? `TAbi` : `never`; `address?`: `TAddress`; `bytecode?`: `TBytecode`; `code?`: `TCode`; `deployedBytecode?`: `TDeployedBytecode`; `humanReadableAbi?`: `never`; `name?`: `TName`; \}
+> **CreateContractParams**\<`TName`, `TAbi`, `TAddress`, `TBytecode`, `TDeployedBytecode`, `TCode`\> = \{ `abi?`: `never`; `address?`: `TAddress`; `bytecode?`: `TBytecode`; `code?`: `TCode`; `deployedBytecode?`: `TDeployedBytecode`; `humanReadableAbi`: `HumanReadableAbi`\<`TAbi`\>; `name?`: `TName`; \} \| \{ `abi`: `JsonAbi`\<`TAbi`\>; `address?`: `TAddress`; `bytecode?`: `TBytecode`; `code?`: `TCode`; `deployedBytecode?`: `TDeployedBytecode`; `humanReadableAbi?`: `never`; `name?`: `TName`; \}
 
-Defined in: [src/CreateContractParams.ts:57](https://github.com/evmts/tevm-contract/blob/main/src/CreateContractParams.ts#L57)
+Defined in: [src/CreateContractParams.ts:58](https://github.com/evmts/tevm-contract/blob/main/src/CreateContractParams.ts#L58)
 
 Parameters for creating a [Contract](Contract.md) instance.
 This type allows for two mutually exclusive ways of specifying the ABI:
@@ -16,20 +16,20 @@ either as a human-readable ABI or as a JSON ABI.
 
 ## Type Parameters
 
-| Type Parameter | Description |
-| ------ | ------ |
-| `TName` *extends* `string` \| `undefined` \| `never` | The name of the contract (optional) |
-| `TAbi` *extends* readonly `string`[] \| `Abi` | The ABI type (either string[] for human readable or Abi for JSON) |
-| `TAddress` *extends* `undefined` \| `Address` \| `never` | The contract address type (optional) |
-| `TBytecode` *extends* `undefined` \| `Hex` \| `never` | The contract creation bytecode type (optional) |
-| `TDeployedBytecode` *extends* `undefined` \| `Hex` \| `never` | The deployed bytecode type (optional) |
-| `TCode` *extends* `undefined` \| `Hex` \| `never` | The runtime bytecode type (optional) |
+| Type Parameter | Default type | Description |
+| ------ | ------ | ------ |
+| <a id="type-parameter-tname"></a> `TName` *extends* `string` \| `undefined` | `string` \| `undefined` | The name of the contract (optional) |
+| <a id="type-parameter-tabi"></a> `TAbi` *extends* readonly `string`[] \| `Abi` | readonly `string`[] \| `Abi` | The ABI type (either string[] for human readable or Abi for JSON) |
+| <a id="type-parameter-taddress"></a> `TAddress` *extends* `undefined` \| `Address` | `undefined` \| `Address` | The contract address type (optional) |
+| <a id="type-parameter-tbytecode"></a> `TBytecode` *extends* `undefined` \| `Hex` | `undefined` \| `Hex` | The contract creation bytecode type (optional) |
+| <a id="type-parameter-tdeployedbytecode"></a> `TDeployedBytecode` *extends* `undefined` \| `Hex` | `undefined` \| `Hex` | The deployed bytecode type (optional) |
+| <a id="type-parameter-tcode"></a> `TCode` *extends* `undefined` \| `Hex` | `undefined` \| `Hex` | The runtime bytecode type (optional) |
 
 ## Union Members
 
 ### Type Literal
 
-\{ `abi?`: `never`; `address?`: `TAddress`; `bytecode?`: `TBytecode`; `code?`: `TCode`; `deployedBytecode?`: `TDeployedBytecode`; `humanReadableAbi`: `TAbi` *extends* readonly `string`[] ? `TAbi` : `FormatAbi`\<`TAbi`\>; `name?`: `TName`; \}
+\{ `abi?`: `never`; `address?`: `TAddress`; `bytecode?`: `TBytecode`; `code?`: `TCode`; `deployedBytecode?`: `TDeployedBytecode`; `humanReadableAbi`: `HumanReadableAbi`\<`TAbi`\>; `name?`: `TName`; \}
 
 #### abi?
 
@@ -61,7 +61,7 @@ Optional deployed bytecode of the contract
 
 #### humanReadableAbi
 
-> **humanReadableAbi**: `TAbi` *extends* readonly `string`[] ? `TAbi` : `FormatAbi`\<`TAbi`\>
+> **humanReadableAbi**: `HumanReadableAbi`\<`TAbi`\>
 
 Human-readable ABI of the contract
 
@@ -75,11 +75,11 @@ Optional name of the contract
 
 ### Type Literal
 
-\{ `abi`: `TAbi` *extends* readonly `string`[] ? `ParseAbi`\<`TAbi`\> : `TAbi` *extends* `Abi` ? `TAbi` : `never`; `address?`: `TAddress`; `bytecode?`: `TBytecode`; `code?`: `TCode`; `deployedBytecode?`: `TDeployedBytecode`; `humanReadableAbi?`: `never`; `name?`: `TName`; \}
+\{ `abi`: `JsonAbi`\<`TAbi`\>; `address?`: `TAddress`; `bytecode?`: `TBytecode`; `code?`: `TCode`; `deployedBytecode?`: `TDeployedBytecode`; `humanReadableAbi?`: `never`; `name?`: `TName`; \}
 
 #### abi
 
-> **abi**: `TAbi` *extends* readonly `string`[] ? `ParseAbi`\<`TAbi`\> : `TAbi` *extends* `Abi` ? `TAbi` : `never`
+> **abi**: `JsonAbi`\<`TAbi`\>
 
 JSON ABI of the contract
 

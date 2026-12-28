@@ -115,18 +115,20 @@ hand:
 
 ```ts
 import { createContract } from '@tevm/contract'
+import type { Abi } from 'viem'
 import artifact from './out/MyToken.sol/MyToken.json' with { type: 'json' }
 
 export const MyToken = createContract({
   name: 'MyToken',
-  abi: artifact.abi,
+  abi: artifact.abi as Abi,
   bytecode: artifact.bytecode.object as `0x${string}`,
   deployedBytecode: artifact.deployedBytecode.object as `0x${string}`,
 })
 ```
 
 :::note
-A JSON import loses literal types, so `createContract` cannot infer method names from it. If you
-want full inference from Foundry artifacts, generate a `.ts` module with `as const` at build
-time — that is exactly what the bundler automates.
+Enable `resolveJsonModule` for JSON imports. The `Abi` assertion assumes a valid Foundry
+artifact and performs no runtime validation. JSON imports lose literal types, so
+`createContract` cannot infer method names from them. For full inference, generate a `.ts`
+module with `as const` at build time. The bundler automates this step.
 :::

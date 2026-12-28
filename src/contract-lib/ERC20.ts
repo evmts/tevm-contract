@@ -49,4 +49,4 @@ const _OzERC20 = {
  *
  * @see [prebuilt contracts](https://contract.tevm.sh/guides/prebuilt-contracts)
  */
-export const ERC20 = createContract(_OzERC20)
+export const ERC20 = /* @__PURE__ */ createContract(_OzERC20)

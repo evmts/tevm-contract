@@ -4,11 +4,11 @@
 
 [@tevm/contract](../README.md) / WriteActionCreator
 
-# Type Alias: WriteActionCreator\<THumanReadableAbi, TAddress, TCode, TAddressArgs\>
+# Type Alias: WriteActionCreator\<TSourceAbi, TAddress, TCode, TAddressArgs\>
 
-> **WriteActionCreator**\<`THumanReadableAbi`, `TAddress`, `TCode`, `TAddressArgs`\> = \{ \[TFunctionName in ExtractAbiFunctionNames\<ParseAbi\<THumanReadableAbi\>, "payable" \| "nonpayable"\>\]: (args: TArgs) =\> \{ abi: readonly \[ExtractAbiFunction\<ParseAbi\<THumanReadableAbi\>, TFunctionName, "payable" \| "nonpayable"\>, ...(...)\[\]\]; functionName: TFunctionName; humanReadableAbi: FormatAbi\<\[ExtractAbiFunction\<ParseAbi\<THumanReadableAbi\>, TFunctionName, "payable" \| "nonpayable"\>\]\> \} & (TCode extends undefined ? \{\} : \{ code: TCode \}) & (TArgs\["length"\] extends 0 ? \{\} : \{ args: TArgs \}) & TAddressArgs & \{ abi: readonly \[ExtractAbiFunction\<ParseAbi\<THumanReadableAbi\>, TFunctionName, "payable" \| "nonpayable"\>\]; functionName: TFunctionName; humanReadableAbi: FormatAbi\<\[ExtractAbiFunction\<ParseAbi\<THumanReadableAbi\>, TFunctionName, "payable" \| "nonpayable"\>\]\> \} & (TCode extends undefined ? \{\} : \{ code: TCode \}) & TAddressArgs \}
+> **WriteActionCreator**\<`TSourceAbi`, `TAddress`, `TCode`, `TAddressArgs`\> = `FunctionActionCreator`\<`JsonAbi`\<`TSourceAbi`\>, `"payable"` \| `"nonpayable"`, `TCode`, `TAddressArgs`\>
 
-Defined in: [src/write/WriteActionCreator.ts:41](https://github.com/evmts/tevm-contract/blob/main/src/write/WriteActionCreator.ts#L41)
+Defined in: [src/write/WriteActionCreator.ts:35](https://github.com/evmts/tevm-contract/blob/main/src/write/WriteActionCreator.ts#L35)
 
 A mapping of payable and nonpayable contract methods to action creators.
 This type provides a way to create type-safe write actions for contract methods.
@@ -17,10 +17,10 @@ This type provides a way to create type-safe write actions for contract methods.
 
 | Type Parameter | Default type | Description |
 | ------ | ------ | ------ |
-| `THumanReadableAbi` *extends* readonly `string`[] | - | The human-readable ABI of the contract. |
-| `TAddress` *extends* `Address` \| `undefined` | - | The address of the contract (optional). |
-| `TCode` *extends* `Hex` \| `undefined` | - | The runtime bytecode of the contract (optional). |
-| `TAddressArgs` | `TAddress` *extends* `undefined` ? `object` : `object` | Additional arguments for the address (derived from TAddress). |
+| <a id="type-parameter-tsourceabi"></a> `TSourceAbi` *extends* `Abi` \| readonly `string`[] | - | The JSON or human-readable ABI of the contract. |
+| <a id="type-parameter-taddress"></a> `TAddress` *extends* `Address` \| `undefined` | - | The address of the contract (optional). |
+| <a id="type-parameter-tcode"></a> `TCode` *extends* `Hex` \| `undefined` | - | The runtime bytecode of the contract (optional). |
+| <a id="type-parameter-taddressargs"></a> `TAddressArgs` | `TAddress` *extends* `undefined` ? `object` : `object` | Additional arguments for the address (derived from TAddress). |
 
 ## Example
 
