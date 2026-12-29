@@ -23,8 +23,10 @@ const inputs = Array.from({ length: 6 ** 5 }, (_, i) => i.toString(6).padStart(5
 const rows = oracle(inputs)
 for (const [i, digits] of inputs.entries()) {
 	const name = ['probe', '__proto__', 'constructor'][i % 3]
-	const abi = Array.from(digits, (d) => {
-		const inputs = [{ name: 'x', type: `uint${(Number(d) + 1) * 8}` }]
+	const abi = Array.from(digits, (d, position) => {
+		// Give each event a distinct width so that the last-event assertion can fail.
+		const width = d === '4' ? position + 7 : Number(d) + 1
+		const inputs = [{ name: 'x', type: `uint${width * 8}` }]
 		if (d === '4') return { name, inputs, type: 'event' }
 		if (d === '5') return { name: 'Oops', inputs, type: 'error' }
 		return {

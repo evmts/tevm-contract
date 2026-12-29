@@ -32,6 +32,5 @@
 		"strict": true,
 		"verbatimModuleSyntax": true
 	},
-	"include": ["src", "bench"],
-	"exclude": ["src/common/**/*"]
+	"include": ["src", "bench"]
 }

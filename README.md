@@ -44,6 +44,9 @@ contract. To execute it, use an address where the contract is deployed.
 event, deployment, `withAddress`, and `withCode` action creators. JSON ABI types preserve compiler annotations such
 as `internalType` on the contract, its actions and its deployment data.
 
+`createContract` and `withAddress` throw on an invalid address and return a valid one in checksum form. You can call
+`withAddress` and `withCode` in either order. The last `withCode` wins.
+
 Event creators accept `address`, `args`, `fromBlock`, `toBlock` and `strict`. An address or list of addresses overrides
 the contract binding for one filter. Without an override, an unbound filter omits `address`. The creator ignores
 other options, so pass any client-specific settings to the query itself.
