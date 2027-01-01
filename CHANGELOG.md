@@ -1,5 +1,25 @@
 # @tevm/contract
 
+## 2.0.0
+
+### Major Changes
+
+- [`8669a84`](https://github.com/evmts/tevm-contract/commit/8669a84f059c0c08fd086c8d9fc4fc769c436a66) Thanks [@roninjin10](https://github.com/roninjin10)! - `createContract` and `withAddress` now type a bound address and its action fields as `Address`. The original string literal could differ from the checksummed value returned at runtime. If you require the exact input spelling, keep the input separately. Use `Address` for the normalized output. Runtime behavior is unchanged.
+
+### Minor Changes
+
+- [#9](https://github.com/evmts/tevm-contract/pull/9) [`d98c35d`](https://github.com/evmts/tevm-contract/commit/d98c35d97a48634575861db9103a1d3c787b179d) Thanks [@roninjin10](https://github.com/roninjin10)! - Select an overloaded function or event by its canonical signature, for example `contract.read['quote(int256)'](5n)` or `contract.events['Transfer(address,address,uint256)']()`. Creators keyed by name are unchanged.
+
+### Patch Changes
+
+- [`26a1083`](https://github.com/evmts/tevm-contract/commit/26a108343d1606daf3797f9aa1730f898fc2689b) Thanks [@roninjin10](https://github.com/roninjin10)! - Unbound event creators and filters now omit `address`. Spreading an unbound filter into a query preserves the caller's address or address list. Bound filters still supply their contract address.
+
+- [#10](https://github.com/evmts/tevm-contract/pull/10) [`bfa889e`](https://github.com/evmts/tevm-contract/commit/bfa889e394785da32a50b4edef157a33caa575c7) Thanks [@roninjin10](https://github.com/roninjin10)! - Stop publishing declarations for internal test fixtures.
+
+- [`dbe418f`](https://github.com/evmts/tevm-contract/commit/dbe418fdfdec00801ee02e20e86bf3b43d2fe7e7) Thanks [@roninjin10](https://github.com/roninjin10)! - Contract, deployment and action types now preserve JSON ABI fields such as `internalType`. Event filters accept a per-call emitter address or address list and ignore unrelated options that could overwrite event metadata. Pass client-specific options to the query itself.
+
+- [`f921c81`](https://github.com/evmts/tevm-contract/commit/f921c8127f48290901e1e5804ef749ee1c5c32d3) Thanks [@roninjin10](https://github.com/roninjin10)! - `deploy` now accepts constructor arguments when the ABI is typed as the wide `Abi`. `CreateContractParams` can be used without type arguments, as its examples show. Bundlers can now drop unused prebuilt contracts.
+
 ## 1.0.1
 
 ### Patch Changes
