@@ -100,6 +100,11 @@ event's name, ABI and bytecode metadata. Pass client-specific options to the que
 
 ```ts
 import { ERC20 } from '@tevm/contract'
+import { createPublicClient, http } from 'viem'
+import { mainnet } from 'viem/chains'
+
+const client = createPublicClient({ chain: mainnet, transport: http() })
+const Dai = ERC20.withAddress('0x6B175474E89094C44Da98b954EedeAC495271d0F')
 
 const selected = ERC20.events.Transfer({ address: Dai.address, fromBlock: 21_000_000n })
 const filter = ERC20.events.Transfer({ fromBlock: 21_000_000n })
@@ -150,16 +155,21 @@ log back:
 
 ```ts
 import { SimpleContract } from '@tevm/contract'
-import { createMemoryClient } from 'tevm'
+import { createMemoryClient, PREFUNDED_ACCOUNTS } from 'tevm'
 
 const client = createMemoryClient()
 await client.tevmReady()
 
-const deployResult = await client.tevmDeploy(SimpleContract.deploy(0n))
+const from = PREFUNDED_ACCOUNTS[0].address
+const deployResult = await client.tevmDeploy({
+  from,
+  ...SimpleContract.deploy(0n),
+  addToBlockchain: true,
+})
 if (!deployResult.createdAddress) throw new Error('deployment failed')
 const Counter = SimpleContract.withAddress(deployResult.createdAddress)
 
-await client.tevmContract({ ...Counter.write.set(42n), addToBlockchain: true })
+await client.tevmContract({ from, ...Counter.write.set(42n), addToBlockchain: true })
 
 const logs = await client.getContractEvents(
   Counter.events.ValueSet({ fromBlock: 0n, toBlock: 'latest' }),
