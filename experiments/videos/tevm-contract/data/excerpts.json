@@ -1,0 +1,60 @@
+{
+  "repository": "https://github.com/evmts/tevm-contract",
+  "sha": "a162a208bb9df7f233738031dc665ad056b7bdd6",
+  "license": "MIT",
+  "excerpts": {
+    "partition": {
+      "file": "src/createContract.js",
+      "start": 94,
+      "lines": [
+        "\tconst methods = abi.filter((item) => item.type === 'function')",
+        "\tconst events = abi.filter((item) => item.type === 'event')",
+        "\tconst errors = abi.filter((item) => item.type === 'error')"
+      ]
+    },
+    "read": {
+      "file": "src/read/readFactory.js",
+      "start": 42,
+      "lines": [
+        "export const readFactory = (params) => functionActions(params, ['pure', 'view'])"
+      ]
+    },
+    "write": {
+      "file": "src/write/writeFactory.js",
+      "start": 46,
+      "lines": [
+        "export const writeFactory = (params) => functionActions(params, ['nonpayable', 'payable'])"
+      ]
+    },
+    "group": {
+      "file": "src/functionActions.js",
+      "start": 35,
+      "lines": [
+        "\t\tconst group = groups.get(method.name)",
+        "\t\tif (group) {",
+        "\t\t\tgroup.method = method",
+        "\t\t\tgroup.overloads.push(method)",
+        "\t\t} else {",
+        "\t\t\tgroups.set(method.name, { method, overloads: [method] })",
+        "\t\t}"
+      ]
+    },
+    "creator": {
+      "file": "src/functionActions.js",
+      "start": 49,
+      "lines": [
+        "\t\t\tconst actionAbi = [...overloads, ...errors]",
+        "",
+        "\t\t\t/** @param {...unknown} args */",
+        "\t\t\tconst creator = (...args) => ({",
+        "\t\t\t\tabi: [...actionAbi],",
+        "\t\t\t\thumanReadableAbi: [...humanReadableAbi],",
+        "\t\t\t\tfunctionName,",
+        "\t\t\t\t...codeFields,",
+        "\t\t\t\t...addressFields,",
+        "\t\t\t\t...(args.length > 0 ? { args } : {}),",
+        "\t\t\t})"
+      ]
+    }
+  }
+}

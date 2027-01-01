@@ -1,0 +1,69 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.125
+We will deploy a contract that stores 42, change it to 100, and prove it changed.
+
+2
+00:00:05.125 --> 00:00:08.958
+Once installed, it all runs locally in one Node.js process.
+
+3
+00:00:08.958 --> 00:00:13.792
+@tevm/contract describes each call, viem encodes it, and EthereumJS runs it.
+
+4
+00:00:13.792 --> 00:00:16.792
+You need a recent Node.js 24 or 26 release.
+
+5
+00:00:16.792 --> 00:00:21.583
+SimpleContract ships with the package. Its deploy method only returns data.
+
+6
+00:00:21.583 --> 00:00:25.583
+The local EVM runs it and gives us the new contract's address.
+
+7
+00:00:25.583 --> 00:00:30.375
+Attach the address. You get a new object, and the original stays as it was.
+
+8
+00:00:30.375 --> 00:00:34.583
+read.get builds a plain object that says what to call, and where.
+
+9
+00:00:34.583 --> 00:00:38.208
+viem encodes it, the EVM runs it, and the answer is 42.
+
+10
+00:00:38.208 --> 00:00:42.417
+To write, use write.set. The encoded call carries the number 100.
+
+11
+00:00:42.417 --> 00:00:46.333
+The contract emits one ValueSet event, which decodes to 100.
+
+12
+00:00:46.333 --> 00:00:50.292
+Read again and compare: 42 before, 100 in the event, 100 now.
+
+13
+00:00:50.292 --> 00:00:55.542
+If the script prints both values, it worked. A failed check stops it with an error.
+
+14
+00:00:55.542 --> 00:00:59.083
+There is no set under read, because set changes state.
+
+15
+00:00:59.083 --> 00:01:02.458
+A malformed address fails as soon as you attach it.
+
+16
+00:01:02.458 --> 00:01:07.000
+That is the pattern: describe the call, run it, then decode the result.
+
+17
+00:01:07.000 --> 00:01:11.667
+The complete script is in the examples folder beside this video's source.

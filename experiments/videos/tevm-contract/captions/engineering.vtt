@@ -1,0 +1,77 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.958
+ERC721 tokens have two functions named safeTransferFrom. One takes extra data.
+
+2
+00:00:04.958 --> 00:00:09.583
+We will follow a three-argument call to see how the right one is chosen.
+
+3
+00:00:09.583 --> 00:00:13.958
+It passes through four parts of @tevm/contract, then viem's encoder.
+
+4
+00:00:13.958 --> 00:00:17.667
+The package only builds data. It runs no contract itself.
+
+5
+00:00:17.667 --> 00:00:22.208
+createContract parses the ABI, then sorts its items with three filters.
+
+6
+00:00:22.208 --> 00:00:27.167
+ERC721 gives 13 functions, 3 events and 8 errors. The constructor is left out.
+
+7
+00:00:27.167 --> 00:00:32.083
+The read and write factories share one helper. Only the allowed list differs.
+
+8
+00:00:32.083 --> 00:00:36.708
+Eight view functions go to read. Five that can change state go to write.
+
+9
+00:00:36.708 --> 00:00:40.250
+The helper keeps one Map entry for each function name.
+
+10
+00:00:40.250 --> 00:00:44.667
+Both versions share an entry, so five declarations become four names.
+
+11
+00:00:44.667 --> 00:00:49.167
+Our call reaches the creator, which returns a fresh object every time.
+
+12
+00:00:49.167 --> 00:00:54.125
+Its ABI holds both overloads and all eight errors, so failures can be decoded.
+
+13
+00:00:54.125 --> 00:00:58.667
+The package does not choose an overload. It leaves that to the encoder.
+
+14
+00:00:58.667 --> 00:01:02.958
+viem matches the arguments. Three of them give selector 0x42842e0e.
+
+15
+00:01:02.958 --> 00:01:06.792
+Add the data argument, and the selector becomes 0xb88d4fde.
+
+16
+00:01:06.792 --> 00:01:11.875
+Building the contract object is slow by comparison. Creating an action is quick.
+
+17
+00:01:11.875 --> 00:01:16.958
+The timings are rough, but the gap is large: about 59 microseconds against 0.23.
+
+18
+00:01:16.958 --> 00:01:21.875
+The package organises the choices, and the encoder picks from your arguments.
+
+19
+00:01:21.875 --> 00:01:26.125
+So build a contract once, reuse it, and pass its actions on whole.

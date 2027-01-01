@@ -1,0 +1,57 @@
+{
+  "abiItems": 25,
+  "lanes": {
+    "functions": 13,
+    "view": 8,
+    "pure": 0,
+    "nonpayable": 5,
+    "payable": 0,
+    "event": 3,
+    "error": 8,
+    "constructor": 1
+  },
+  "readNames": 8,
+  "writeNames": 4,
+  "eventNames": 3,
+  "actionKeys": [
+    "abi",
+    "humanReadableAbi",
+    "functionName",
+    "address",
+    "to",
+    "args"
+  ],
+  "actionAbi": 10,
+  "actionOverloads": 2,
+  "actionErrors": 8,
+  "creatorAbi": 1,
+  "creatorInputs": 4,
+  "selector3": "0x42842e0e",
+  "selector4": "0xb88d4fde",
+  "calldataBytes3": 100,
+  "calldataBytes4": 196,
+  "freshAbiArray": true,
+  "sharedAbiOnBind": true,
+  "bench": {
+    "node": "v26.15.1",
+    "samples": 5000,
+    "warmup": 500,
+    "unit": "ns",
+    "construct": {
+      "median": 59294,
+      "p95": 98906
+    },
+    "bind": {
+      "median": 10426,
+      "p95": 17938
+    },
+    "action": {
+      "median": 234,
+      "p95": 443
+    },
+    "encode": {
+      "median": 3212,
+      "p95": 7092
+    }
+  }
+}

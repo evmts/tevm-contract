@@ -1,0 +1,24 @@
+{
+  "retrieved": "2026-12-25",
+  "sha": "a162a208bb9df7f233738031dc665ad056b7bdd6",
+  "commits": 153,
+  "commits_by_year": {
+    "2023": 9,
+    "2024": 91,
+    "2025": 16,
+    "2026": 37
+  },
+  "first_commit": "2023-12-08",
+  "standalone_commit": {
+    "sha": "fbaf4c3",
+    "date": "2026-07-28"
+  },
+  "repo_tests": {
+    "node": "v26.15.1",
+    "vitest": "47 passed",
+    "files": 6,
+    "coverage": "statements 71/71, branches 30/30, functions 17/17, lines 62/62",
+    "packaged_evm_tests": "2 passed",
+    "safety_inventory": "18 reviewed modules, zero drift"
+  }
+}
